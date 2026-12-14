@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { api, type Box, type Destination, type ItemInput, type Room } from '../api';
 import { MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL, centsToInput, parseMoney } from '../format';
 import { Segmented } from './ui';
+import { PriceSuggestion } from './PriceSuggestion';
 
 export type Draft = ItemInput & { priceAskedText?: string; priceSoldText?: string };
 
@@ -146,6 +147,9 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
               onChange={(e) => set({ priceAskedText: e.target.value })}
             />
           </div>
+          {draft.sale_status !== 'vendido' && (
+            <PriceSuggestion name={draft.name ?? ''} onUse={(cents) => set({ priceAskedText: centsToInput(cents) })} />
+          )}
           {isFull && (
             <>
               <div>

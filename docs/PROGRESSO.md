@@ -8,7 +8,11 @@
 
 - Enviado para o GitHub (origin/main) em 14/12/2026.
 
+- Sugestão de preço nas vendas (`server/src/pricing.ts`, `web/src/components/PriceSuggestion.tsx`): mediana de anúncios usados do Mercado Livre (API oficial, precisa ML_CLIENT_ID/ML_CLIENT_SECRET no `.env`) + atalhos de busca na Enjoei e no ML. Enjoei não é consultada automaticamente (sem API pública; robots.txt bloqueia a busca).
+- Acesso remoto via Tailscale: http://100.78.106.11:3000.
+
 ## Próximos passos possíveis
+- Usuário criar app no developers.mercadolivre.com.br e preencher o `.env`; depois testar a busca real (não confirmado se o ML aceita token client_credentials na busca).
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).
 - Ideias: etiquetas com QR para caixas, texto pronto de anúncio.
 

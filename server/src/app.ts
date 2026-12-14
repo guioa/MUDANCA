@@ -6,6 +6,7 @@ import { errorHandler } from './http.js';
 import { itemsRouter } from './routes/items.js';
 import { boxesRouter, getSummary, roomsRouter } from './routes/catalog.js';
 import { exportRouter } from './routes/export.js';
+import { suggestPrice } from './pricing.js';
 
 export interface AppOptions {
   dataDir: string;
@@ -27,6 +28,14 @@ export function createApp({ dataDir, webDist }: AppOptions): { app: Express; db:
   app.use('/api/boxes', boxesRouter(db));
   app.use('/api/rooms', roomsRouter(db));
   app.get('/api/summary', (_req, res) => res.json(getSummary(db)));
+  app.get('/api/price-suggestion', async (req, res) => {
+    const q = String(req.query.q ?? '').trim().slice(0, 120);
+    if (q.length < 3) {
+      res.status(400).json({ error: 'Digite pelo menos 3 letras do nome do item' });
+      return;
+    }
+    res.json(await suggestPrice(q));
+  });
   app.use('/api/export', exportRouter(db, dataDir));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota não encontrada' }));
 

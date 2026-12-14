@@ -64,6 +64,22 @@ export interface Summary {
   by_room: { room: string; mudanca: number; venda: number }[];
 }
 
+export interface PriceSuggestionResult {
+  query: string;
+  available: boolean;
+  reason?: 'sem_credenciais' | 'sem_resultados' | 'erro';
+  message?: string;
+  count?: number;
+  used_only?: boolean;
+  min_cents?: number;
+  median_cents?: number;
+  max_cents?: number;
+  suggested_cents?: number;
+  quick_cents?: number;
+  samples?: { title: string; price_cents: number; url: string; thumbnail: string | null }[];
+  links: { mercadolivre: string; enjoei: string };
+}
+
 export type ItemInput = Partial<Omit<Item, 'id' | 'photos' | 'cover_thumb' | 'photo_count' | 'box_number' | 'created_at' | 'updated_at' | 'sold_at'>>;
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -106,6 +122,7 @@ export const api = {
   rooms: () => call<Room[]>('/api/rooms'),
   createRoom: (name: string) => call<Room>('/api/rooms', json('POST', { name })),
   summary: () => call<Summary>('/api/summary'),
+  priceSuggestion: (q: string) => call<PriceSuggestionResult>(`/api/price-suggestion?q=${encodeURIComponent(q)}`),
 };
 
 export const photoUrl = (file: string | null | undefined): string | undefined => (file ? `/uploads/${file}` : undefined);
