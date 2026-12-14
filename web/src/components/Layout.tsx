@@ -1,0 +1,100 @@
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Archive, HelpCircle, Home, Package, Plus, Tag, Truck } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+const NAV: { to: string; label: string; short: string; icon: LucideIcon }[] = [
+  { to: '/', label: 'Painel', short: 'Painel', icon: Home },
+  { to: '/mudanca', label: 'Mudança', short: 'Mudança', icon: Truck },
+  { to: '/caixas', label: 'Caixas', short: 'Caixas', icon: Package },
+  { to: '/vendas', label: 'Vendas', short: 'Vendas', icon: Tag },
+  { to: '/decidir', label: 'A decidir', short: 'Decidir', icon: HelpCircle },
+];
+
+export function Logo() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="grid size-9 place-items-center rounded-xl bg-neutral-900 text-white">
+        <Archive size={18} />
+      </span>
+      <span className="text-lg leading-tight font-bold tracking-tight">
+        Mudança<span className="text-muted">&amp;</span>Vendas
+      </span>
+    </div>
+  );
+}
+
+export function Layout() {
+  const navigate = useNavigate();
+  return (
+    <div className="mx-auto flex min-h-full max-w-[1440px] gap-0 md:p-5 lg:p-6">
+      {/* Sidebar (PC) */}
+      <aside className="card sticky top-6 hidden h-[calc(100vh-3rem)] w-60 shrink-0 flex-col rounded-r-none p-6 md:flex lg:rounded-3xl">
+        <Logo />
+        <nav className="mt-10 flex flex-col gap-1">
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
+                  isActive ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-soft hover:text-neutral-900'
+                }`
+              }
+            >
+              <Icon size={18} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <button type="button" onClick={() => navigate('/novo')} className="btn-dark mt-6 w-full py-3">
+          <Plus size={18} /> Novo item
+        </button>
+        <div className="mt-auto rounded-2xl bg-soft p-4 text-xs leading-relaxed text-muted">
+          Abra no celular pelo endereço mostrado no terminal para fotografar os itens.
+        </div>
+      </aside>
+
+      {/* Conteúdo */}
+      <main className="min-w-0 flex-1 px-4 pt-5 pb-28 md:rounded-3xl md:bg-[#f7f7f7] md:px-8 md:pt-8 md:pb-10 lg:ml-6">
+        <div className="mb-5 md:hidden">
+          <Logo />
+        </div>
+        <Outlet />
+      </main>
+
+      {/* Barra inferior (celular) */}
+      <nav className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-full bg-neutral-900 px-2 py-2 text-white shadow-2xl md:hidden">
+        {NAV.slice(0, 2).map((n) => (
+          <BottomLink key={n.to} {...n} />
+        ))}
+        <button
+          type="button"
+          aria-label="Novo item"
+          onClick={() => navigate('/novo')}
+          className="grid size-12 place-items-center rounded-full bg-white text-neutral-900 shadow-lg active:scale-95"
+        >
+          <Plus size={24} />
+        </button>
+        {NAV.slice(3, 5).map((n) => (
+          <BottomLink key={n.to} {...n} />
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function BottomLink({ to, short, icon: Icon }: { to: string; short: string; icon: LucideIcon }) {
+  return (
+    <NavLink
+      to={to}
+      end={to === '/'}
+      className={({ isActive }) =>
+        `flex w-14 flex-col items-center gap-0.5 rounded-full py-1 text-[10px] font-medium ${isActive ? 'text-white' : 'text-neutral-400'}`
+      }
+    >
+      <Icon size={20} />
+      {short}
+    </NavLink>
+  );
+}

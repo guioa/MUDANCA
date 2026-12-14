@@ -1,0 +1,124 @@
+import { useSearchParams, Link } from 'react-router-dom';
+import { Download, PackageOpen, Plus, Search } from 'lucide-react';
+import { api, type Destination } from '../api';
+import { ItemList } from '../components/ItemList';
+import { EmptyState, ErrorBox, PageHeader, Segmented, StatCard, useLoad } from '../components/ui';
+import { MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL, money } from '../format';
+import { CheckCircle2, Clock, Package, Tag, Wallet } from 'lucide-react';
+
+const TITLES: Record<Destination, { title: string; subtitle: string }> = {
+  mudanca: { title: 'Mudança', subtitle: 'Itens que vão para a casa nova.' },
+  venda: { title: 'Vendas', subtitle: 'Itens à venda, reservados e vendidos.' },
+  indefinido: { title: 'A decidir', subtitle: 'Itens que ainda não têm destino. Abra um item para enviá-lo para Mudança ou Venda.' },
+};
+
+export function Items({ destination }: { destination: Destination }) {
+  const [params, setParams] = useSearchParams();
+  const status = params.get('status') ?? '';
+  const room = params.get('room') ?? '';
+  const q = params.get('q') ?? '';
+
+  const setParam = (key: string, value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  };
+
+  const { data: items, error } = useLoad(
+    () =>
+      api.items({
+        destination,
+        room,
+        q,
+        move_status: destination === 'mudanca' ? status || undefined : undefined,
+        sale_status: destination === 'venda' ? status || undefined : undefined,
+      }),
+    [destination, status, room, q],
+  );
+  const { data: rooms } = useLoad(() => api.rooms(), []);
+  const { data: summary } = useLoad(() => api.summary(), [destination]);
+
+  const statusOptions =
+    destination === 'mudanca'
+      ? MOVE_STATUSES.map((s) => ({ value: s as string, label: MOVE_STATUS_LABEL[s] }))
+      : destination === 'venda'
+        ? SALE_STATUSES.map((s) => ({ value: s as string, label: SALE_STATUS_LABEL[s] }))
+        : [];
+
+  const { title, subtitle } = TITLES[destination];
+  const csv = destination === 'mudanca' ? '/api/export/mudanca.csv' : destination === 'venda' ? '/api/export/vendas.csv' : null;
+
+  return (
+    <div>
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        actions={
+          <>
+            {destination === 'mudanca' && (
+              <Link to="/caixas" className="btn-outline">
+                <Package size={15} /> Caixas
+              </Link>
+            )}
+            {csv && (
+              <a href={csv} className="btn-outline">
+                Exportar <Download size={15} />
+              </a>
+            )}
+            <Link to={`/novo?destino=${destination}`} className="btn-dark">
+              <Plus size={16} /> Novo
+            </Link>
+          </>
+        }
+      />
+
+      {destination === 'venda' && summary && (
+        <section className="-mx-4 mb-5 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+          <StatCard icon={Wallet} isHighlighted value={money(summary.sale.sold_cents)} label="Total vendido" />
+          <StatCard icon={Tag} value={money(summary.sale.expected_cents)} label="Total previsto" />
+          <StatCard icon={Clock} value={money(summary.sale.reserved_cents)} label="Reservado" />
+          <StatCard icon={CheckCircle2} value={money(summary.sale.remaining_cents)} label="Falta vender" />
+        </section>
+      )}
+
+      <section className="card p-4 md:p-6">
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {statusOptions.length > 0 && (
+            <Segmented value={status} options={[{ value: '', label: 'Todos' }, ...statusOptions]} onChange={(v) => setParam('status', v)} />
+          )}
+          <div className="flex gap-2">
+            <label className="relative flex-1 lg:w-60">
+              <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
+              <input
+                type="search"
+                defaultValue={q}
+                placeholder="Buscar"
+                onChange={(e) => setParam('q', e.target.value)}
+                className="field py-2 pl-10 text-sm"
+              />
+            </label>
+            <select value={room} onChange={(e) => setParam('room', e.target.value)} className="field w-auto py-2 text-sm" aria-label="Filtrar por cômodo">
+              <option value="">Cômodo</option>
+              {rooms?.map((r) => (
+                <option key={r.id} value={r.name}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <ErrorBox message={error} />
+        {items && items.length === 0 ? (
+          <EmptyState
+            icon={PackageOpen}
+            title="Nenhum item aqui"
+            text={q || room || status ? 'Nenhum item com esses filtros.' : 'Cadastre itens tirando fotos pelo celular.'}
+          />
+        ) : (
+          items && <ItemList items={items} />
+        )}
+      </section>
+    </div>
+  );
+}

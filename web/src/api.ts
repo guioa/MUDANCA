@@ -1,0 +1,111 @@
+export type Destination = 'mudanca' | 'venda' | 'indefinido';
+export type MoveStatus = 'a_embalar' | 'embalado' | 'transportado' | 'desembalado';
+export type SaleStatus = 'a_venda' | 'reservado' | 'vendido';
+
+export interface Photo {
+  id: number;
+  item_id: number;
+  file: string;
+  thumb: string;
+  position: number;
+}
+
+export interface Item {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  destination: Destination;
+  origin_room: string | null;
+  dest_room: string | null;
+  box_id: number | null;
+  box_number: number | null;
+  move_status: MoveStatus;
+  price_asked: number | null;
+  sale_status: SaleStatus;
+  price_sold: number | null;
+  buyer_name: string | null;
+  buyer_contact: string | null;
+  sold_at: string | null;
+  created_at: string;
+  updated_at: string;
+  cover_thumb: string | null;
+  photo_count: number;
+  photos?: Photo[];
+}
+
+export interface Box {
+  id: number;
+  number: number;
+  label: string;
+  dest_room: string | null;
+  status: MoveStatus;
+  item_count: number;
+  thumbs: string[];
+}
+
+export interface Room {
+  id: number;
+  name: string;
+}
+
+export interface Summary {
+  total_items: number;
+  undecided: number;
+  move: { total: number; boxes: number; by_status: Partial<Record<MoveStatus, number>> };
+  sale: {
+    total: number;
+    by_status: Partial<Record<SaleStatus, number>>;
+    expected_cents: number;
+    sold_cents: number;
+    reserved_cents: number;
+    remaining_cents: number;
+  };
+  by_room: { room: string; mudanca: number; venda: number }[];
+}
+
+export type ItemInput = Partial<Omit<Item, 'id' | 'photos' | 'cover_thumb' | 'photo_count' | 'box_number' | 'created_at' | 'updated_at' | 'sold_at'>>;
+
+async function call<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error ?? `Erro ${res.status}`);
+  }
+  return (res.status === 204 ? undefined : await res.json()) as T;
+}
+
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+export const api = {
+  items: (params: Record<string, string | number | undefined> = {}) => {
+    const qs = new URLSearchParams(
+      Object.entries(params).filter((e): e is [string, string | number] => e[1] !== undefined && e[1] !== '').map(([k, v]) => [k, String(v)]),
+    );
+    return call<Item[]>(`/api/items?${qs}`);
+  },
+  item: (id: number) => call<Item>(`/api/items/${id}`),
+  createItem: (data: ItemInput) => call<Item>('/api/items', json('POST', data)),
+  updateItem: (id: number, data: ItemInput) => call<Item>(`/api/items/${id}`, json('PATCH', data)),
+  deleteItem: (id: number) => call<void>(`/api/items/${id}`, { method: 'DELETE' }),
+  uploadPhotos: (id: number, files: File[]) => {
+    const form = new FormData();
+    files.forEach((f) => form.append('photos', f));
+    return call<Item>(`/api/items/${id}/photos`, { method: 'POST', body: form });
+  },
+  orderPhotos: (id: number, ids: number[]) => call<Item>(`/api/items/${id}/photos/order`, json('PUT', { ids })),
+  deletePhoto: (id: number, photoId: number) => call<Item>(`/api/items/${id}/photos/${photoId}`, { method: 'DELETE' }),
+  boxes: () => call<Box[]>('/api/boxes'),
+  createBox: (data: Partial<Box>) => call<Box>('/api/boxes', json('POST', data)),
+  updateBox: (id: number, data: Partial<Box>) => call<Box>(`/api/boxes/${id}`, json('PATCH', data)),
+  deleteBox: (id: number) => call<void>(`/api/boxes/${id}`, { method: 'DELETE' }),
+  rooms: () => call<Room[]>('/api/rooms'),
+  createRoom: (name: string) => call<Room>('/api/rooms', json('POST', { name })),
+  summary: () => call<Summary>('/api/summary'),
+};
+
+export const photoUrl = (file: string | null | undefined): string | undefined => (file ? `/uploads/${file}` : undefined);

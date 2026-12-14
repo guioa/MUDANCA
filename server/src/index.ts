@@ -5,7 +5,7 @@ import { createApp } from './app.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dataDir = process.env.DATA_DIR ?? path.join(root, 'data');
-const port = Number(process.env.PORT ?? 3000);
+const port = Number(process.env.API_PORT ?? 3000);
 
 const { app } = createApp({ dataDir, webDist: path.join(root, 'web', 'dist') });
 

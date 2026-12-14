@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #f2f2f2;
+  --color-line: #ececec;
+  --color-muted: #8a8a8a;
+  --color-soft: #f4f4f4;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-canvas font-sans text-neutral-900 antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility card {
+  @apply rounded-3xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50;
+}
+@utility btn-dark {
+  @apply btn bg-neutral-900 text-white hover:bg-black;
+}
+@utility btn-outline {
+  @apply btn border border-neutral-300 bg-white text-neutral-900 hover:bg-soft;
+}
+@utility btn-ghost {
+  @apply btn text-neutral-700 hover:bg-soft;
+}
+@utility field {
+  @apply w-full rounded-2xl border border-line bg-soft px-4 py-3 text-[15px] outline-none transition placeholder:text-muted focus:border-neutral-900 focus:bg-white;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase;
+}
+@utility pill {
+  @apply inline-flex items-center rounded-full bg-soft px-3 py-1 text-xs font-medium whitespace-nowrap text-neutral-600;
+}
