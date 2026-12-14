@@ -12,7 +12,7 @@
 - Acesso remoto via Tailscale: http://100.78.106.11:3000.
 
 - Etiquetas QR (`/caixas/etiquetas`, QR → `/caixa/:id` no endereço do Tailscale, `server/src/network.ts`), anúncio para compartilhar (`ShareAd.tsx`), PWA (manifest + ícones de `scripts/gerar-icones.mjs`), início automático (`scripts/instalar-inicio-automatico.ps1`, instalado na pasta Inicializar em 14/12/2026).
-- Compartilhar com fotos exige HTTPS (navigator.share); possível via `tailscale serve` se o usuário ativar HTTPS no painel do Tailscale.
+- HTTPS ativo: https://desktop-sb299u8.tail9da7e8.ts.net via `tailscale serve --bg 3000`; `.env` (fora do git) tem PUBLIC_URL para os QR. Compartilhar com fotos funciona nesse endereço.
 
 ## Próximos passos possíveis
 - Decisão (14/12/2026): usuário não vai usar a API do Mercado Livre; os atalhos Enjoei/ML bastam. O código da API continua, inativo sem `.env`.

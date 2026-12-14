@@ -7,7 +7,7 @@ Catálogo dos itens da casa para a mudança, com fotos: o que vai para a casa no
 npm install
 npm start
 ```
-Abra o endereço mostrado no terminal: `http://localhost:3000` no PC e `http://192.168.x.x:3000` no celular (mesma Wi‑Fi).
+Abra o endereço mostrado no terminal: `http://localhost:3000` no PC. Pelo Tailscale: `https://desktop-sb299u8.tail9da7e8.ts.net` (use este no iPhone: compartilhar com fotos só funciona em https).
 Na primeira vez o Windows pode perguntar se libera o Node.js na rede privada: permita para o celular conseguir acessar.
 
 ### Ligar sozinho com o Windows
