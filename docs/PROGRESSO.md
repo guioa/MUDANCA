@@ -6,6 +6,8 @@
 - Etapa 4: interface React + Tailwind (`web/src`) no estilo de `docs/design-referencia.jpg`: Painel, Mudança, Caixas, Vendas, A decidir, Novo item (cadastro em sequência), Detalhe do item.
 - Testado no navegador (desktop 1440 e celular 375) com base de teste: cadastro com foto, venda, resumo, caixas.
 
+- Enviado para o GitHub (origin/main) em 14/12/2026.
+
 ## Próximos passos possíveis
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).
 - Ideias: etiquetas com QR para caixas, texto pronto de anúncio.
