@@ -19,7 +19,8 @@
       ],
       "port": 5173,
       "env": {
-        "DATA_DIR": "C:/Users/Usuario/AppData/Local/Temp/claude/s/106070560605/scratchpad/dados-teste"
+        "DATA_DIR": "C:/Users/Usuario/AppData/Local/Temp/claude/s/106070560605/scratchpad/dados-teste",
+        "API_PORT": "3100"
       }
     }
   ]

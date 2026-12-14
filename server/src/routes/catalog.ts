@@ -76,16 +76,61 @@ export function boxesRouter(db: Db): Router {
 // ---------------- Cômodos ----------------
 const roomSchema = z.object({ name: z.string().trim().min(1, 'Informe o nome do cômodo').max(100) });
 
+const ROOM_SELECT = `
+  SELECT r.id, r.name,
+    (SELECT COUNT(*) FROM items i WHERE i.origin_room = r.name COLLATE NOCASE OR i.dest_room = r.name COLLATE NOCASE) AS item_count
+  FROM rooms r`;
+
+function getRoom(db: Db, id: number): { id: number; name: string; item_count: number } {
+  const room = db.prepare(`${ROOM_SELECT} WHERE r.id = ?`).get(id) as { id: number; name: string; item_count: number } | undefined;
+  if (!room) throw new HttpError(404, 'Cômodo não encontrado');
+  return room;
+}
+
+/** Os itens e caixas guardam o nome do cômodo; renomear/excluir atualiza todos eles juntos. */
 export function roomsRouter(db: Db): Router {
   const router = Router();
-  router.get('/', (_req, res) => res.json(db.prepare('SELECT * FROM rooms ORDER BY name').all()));
+  router.get('/', (_req, res) => res.json(db.prepare(`${ROOM_SELECT} ORDER BY r.name`).all()));
+
   router.post('/', (req, res) => {
     const { name } = roomSchema.parse(req.body);
     const r = db.prepare('INSERT INTO rooms (name) VALUES (?)').run(name);
-    res.status(201).json({ id: Number(r.lastInsertRowid), name });
+    res.status(201).json(getRoom(db, Number(r.lastInsertRowid)));
   });
+
+  router.patch('/:id', (req, res) => {
+    const id = parseId(req.params.id);
+    const old = getRoom(db, id);
+    const { name } = roomSchema.parse(req.body);
+    db.exec('BEGIN');
+    try {
+      db.prepare('UPDATE rooms SET name = ? WHERE id = ?').run(name, id);
+      db.prepare('UPDATE items SET origin_room = ? WHERE origin_room = ? COLLATE NOCASE').run(name, old.name);
+      db.prepare('UPDATE items SET dest_room = ? WHERE dest_room = ? COLLATE NOCASE').run(name, old.name);
+      db.prepare('UPDATE boxes SET dest_room = ? WHERE dest_room = ? COLLATE NOCASE').run(name, old.name);
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
+    res.json(getRoom(db, id));
+  });
+
+  /** Exclui o cômodo; os itens e caixas que estavam nele ficam "sem cômodo". */
   router.delete('/:id', (req, res) => {
-    db.prepare('DELETE FROM rooms WHERE id = ?').run(parseId(req.params.id));
+    const id = parseId(req.params.id);
+    const old = getRoom(db, id);
+    db.exec('BEGIN');
+    try {
+      db.prepare('DELETE FROM rooms WHERE id = ?').run(id);
+      db.prepare('UPDATE items SET origin_room = NULL WHERE origin_room = ? COLLATE NOCASE').run(old.name);
+      db.prepare('UPDATE items SET dest_room = NULL WHERE dest_room = ? COLLATE NOCASE').run(old.name);
+      db.prepare('UPDATE boxes SET dest_room = NULL WHERE dest_room = ? COLLATE NOCASE').run(old.name);
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
     res.status(204).end();
   });
   return router;

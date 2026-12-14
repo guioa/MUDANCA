@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { api, type Box, type Destination, type ItemInput, type Room } from '../api';
 import { MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL, centsToInput, parseMoney } from '../format';
@@ -62,7 +63,12 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
 
   const roomSelect = (value: string | null | undefined, onPick: (v: string | null) => void, label: string) => (
     <div>
-      <span className="label">{label}</span>
+      <span className="label flex items-center justify-between">
+        {label}
+        <Link to="/comodos" className="font-medium tracking-normal normal-case underline-offset-2 hover:underline">
+          Editar cômodos
+        </Link>
+      </span>
       <div className="flex gap-2">
         <select value={value ?? ''} onChange={(e) => onPick(e.target.value || null)} className="field">
           <option value="">—</option>

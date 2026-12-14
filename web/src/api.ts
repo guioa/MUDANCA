@@ -47,6 +47,7 @@ export interface Box {
 export interface Room {
   id: number;
   name: string;
+  item_count: number;
 }
 
 export interface Summary {
@@ -123,6 +124,8 @@ export const api = {
   deleteBox: (id: number) => call<void>(`/api/boxes/${id}`, { method: 'DELETE' }),
   rooms: () => call<Room[]>('/api/rooms'),
   createRoom: (name: string) => call<Room>('/api/rooms', json('POST', { name })),
+  updateRoom: (id: number, name: string) => call<Room>(`/api/rooms/${id}`, json('PATCH', { name })),
+  deleteRoom: (id: number) => call<void>(`/api/rooms/${id}`, { method: 'DELETE' }),
   summary: () => call<Summary>('/api/summary'),
   priceSuggestion: (q: string) => call<PriceSuggestionResult>(`/api/price-suggestion?q=${encodeURIComponent(q)}`),
 };

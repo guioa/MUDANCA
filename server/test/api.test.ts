@@ -128,3 +128,28 @@ describe('resumo e exportação', () => {
     expect((res.body as Buffer).subarray(0, 2).toString()).toBe('PK');
   });
 });
+
+describe('cômodos', () => {
+  it('renomeia o cômodo nos itens e caixas e exclui deixando "sem cômodo"', async () => {
+    const { body: room } = await request(app).post('/api/rooms').send({ name: 'Quarto do bebê' });
+    const { body: item } = await request(app)
+      .post('/api/items')
+      .send({ name: 'Berço', destination: 'mudanca', origin_room: 'Quarto do bebê', dest_room: 'Quarto do bebê' });
+    const { body: box } = await request(app).post('/api/boxes').send({ dest_room: 'Quarto do bebê' });
+
+    const dup = await request(app).patch(`/api/rooms/${room.id}`).send({ name: 'sala' });
+    expect(dup.status).toBe(409);
+
+    const renamed = await request(app).patch(`/api/rooms/${room.id}`).send({ name: 'Quarto das crianças' });
+    expect(renamed.body).toMatchObject({ name: 'Quarto das crianças', item_count: 1 });
+    const { body: after } = await request(app).get(`/api/items/${item.id}`);
+    expect([after.origin_room, after.dest_room]).toEqual(['Quarto das crianças', 'Quarto das crianças']);
+    expect((await request(app).get(`/api/boxes/${box.id}`)).body.dest_room).toBe('Quarto das crianças');
+
+    expect((await request(app).delete(`/api/rooms/${room.id}`)).status).toBe(204);
+    const { body: orphan } = await request(app).get(`/api/items/${item.id}`);
+    expect([orphan.origin_room, orphan.dest_room]).toEqual([null, null]);
+    const { body: rooms } = await request(app).get('/api/rooms');
+    expect(rooms.map((r: { name: string }) => r.name)).not.toContain('Quarto das crianças');
+  });
+});
