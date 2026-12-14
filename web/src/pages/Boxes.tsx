@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Package, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { api, type Box, type MoveStatus } from '../api';
 import { ItemList } from '../components/ItemList';
 import { EmptyState, ErrorBox, PageHeader, Pill, Thumb, useLoad } from '../components/ui';
@@ -44,9 +45,16 @@ export function Boxes() {
         title="Caixas"
         subtitle="Agrupe os itens da mudança em caixas numeradas. Mudar o status da caixa muda o de todos os itens dela."
         actions={
-          <button type="button" onClick={create} className="btn-dark">
-            <Plus size={16} /> Nova caixa
-          </button>
+          <>
+            {!!boxes?.length && (
+              <Link to="/caixas/etiquetas" className="btn-outline">
+                <Printer size={15} /> Etiquetas
+              </Link>
+            )}
+            <button type="button" onClick={create} className="btn-dark">
+              <Plus size={16} /> Nova caixa
+            </button>
+          </>
         }
       />
       <ErrorBox message={error ?? actionError} />
@@ -72,6 +80,9 @@ export function Boxes() {
                   </span>
                 </button>
                 <div className="flex">
+                  <Link to={`/caixa/${box.id}`} className="btn-ghost px-2" aria-label="Abrir página da caixa">
+                    <QrCode size={15} />
+                  </Link>
                   <button type="button" onClick={() => rename(box)} className="btn-ghost px-2" aria-label="Renomear caixa">
                     <Pencil size={15} />
                   </button>

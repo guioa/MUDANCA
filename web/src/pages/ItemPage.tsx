@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Star, Trash2, X } from 'lucide-re
 import { api, photoUrl, type Item } from '../api';
 import { ItemFields, draftToInput, initialDraft, type Draft } from '../components/ItemFields';
 import { PhotoCapture } from '../components/PhotoCapture';
+import { ShareAd } from '../components/ShareAd';
 import { ErrorBox, Pill, useLoad } from '../components/ui';
 import { DESTINATION_LABEL, shortDate } from '../format';
 
@@ -145,6 +146,7 @@ export function ItemPage() {
             onRoomsChanged={reloadRooms}
             onBoxesChanged={reloadBoxes}
           />
+          {item.destination === 'venda' && item.sale_status !== 'vendido' && <ShareAd key={item.updated_at} item={item} />}
           <ErrorBox message={error} />
           <div className="flex items-center gap-2">
             <button type="button" disabled={isBusy} onClick={save} className="btn-dark flex-1 py-3.5">

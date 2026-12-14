@@ -28,7 +28,7 @@ export function Layout() {
   return (
     <div className="mx-auto flex min-h-full max-w-[1440px] gap-0 md:p-5 lg:p-6">
       {/* Sidebar (PC) */}
-      <aside className="card sticky top-6 hidden h-[calc(100vh-3rem)] w-60 shrink-0 flex-col rounded-r-none p-6 md:flex lg:rounded-3xl">
+      <aside className="no-print card sticky top-6 hidden h-[calc(100vh-3rem)] w-60 shrink-0 flex-col rounded-r-none p-6 md:flex lg:rounded-3xl">
         <Logo />
         <nav className="mt-10 flex flex-col gap-1">
           {NAV.map(({ to, label, icon: Icon }) => (
@@ -51,20 +51,20 @@ export function Layout() {
           <Plus size={18} /> Novo item
         </button>
         <div className="mt-auto rounded-2xl bg-soft p-4 text-xs leading-relaxed text-muted">
-          Abra no celular pelo endereço mostrado no terminal para fotografar os itens.
+          No iPhone: abra no Safari, toque em Compartilhar → Adicionar à Tela de Início para usar como app.
         </div>
       </aside>
 
       {/* Conteúdo */}
-      <main className="min-w-0 flex-1 px-4 pt-5 pb-28 md:rounded-3xl md:bg-[#f7f7f7] md:px-8 md:pt-8 md:pb-10 lg:ml-6">
-        <div className="mb-5 md:hidden">
+      <main className="min-w-0 flex-1 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:rounded-3xl md:bg-[#f7f7f7] md:px-8 md:pt-8 md:pb-10 lg:ml-6">
+        <div className="no-print mb-5 md:hidden">
           <Logo />
         </div>
         <Outlet />
       </main>
 
       {/* Barra inferior (celular) */}
-      <nav className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-full bg-neutral-900 px-2 py-2 text-white shadow-2xl md:hidden">
+      <nav className="no-print fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-around rounded-full bg-neutral-900 px-2 py-2 text-white shadow-2xl md:hidden">
         {NAV.slice(0, 2).map((n) => (
           <BottomLink key={n.to} {...n} />
         ))}

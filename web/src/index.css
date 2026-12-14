@@ -42,3 +42,28 @@ body {
 @utility pill {
   @apply inline-flex items-center rounded-full bg-soft px-3 py-1 text-xs font-medium whitespace-nowrap text-neutral-600;
 }
+
+@media print {
+  @page {
+    margin: 10mm;
+  }
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+  }
+  .labels {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6mm !important;
+  }
+  .label-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

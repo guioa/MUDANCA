@@ -11,10 +11,13 @@
 - Sugestão de preço nas vendas (`server/src/pricing.ts`, `web/src/components/PriceSuggestion.tsx`): mediana de anúncios usados do Mercado Livre (API oficial, precisa ML_CLIENT_ID/ML_CLIENT_SECRET no `.env`) + atalhos de busca na Enjoei e no ML. Enjoei não é consultada automaticamente (sem API pública; robots.txt bloqueia a busca).
 - Acesso remoto via Tailscale: http://100.78.106.11:3000.
 
+- Etiquetas QR (`/caixas/etiquetas`, QR → `/caixa/:id` no endereço do Tailscale, `server/src/network.ts`), anúncio para compartilhar (`ShareAd.tsx`), PWA (manifest + ícones de `scripts/gerar-icones.mjs`), início automático (`scripts/instalar-inicio-automatico.ps1`, instalado na pasta Inicializar em 14/12/2026).
+- Compartilhar com fotos exige HTTPS (navigator.share); possível via `tailscale serve` se o usuário ativar HTTPS no painel do Tailscale.
+
 ## Próximos passos possíveis
 - Decisão (14/12/2026): usuário não vai usar a API do Mercado Livre; os atalhos Enjoei/ML bastam. O código da API continua, inativo sem `.env`.
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).
-- Ideias: etiquetas com QR para caixas, texto pronto de anúncio.
+- Ideias restantes: ações em vários itens, backup automático, carregamento suave, galeria com gestos.
 
 ## Notas
 - `launch.json` tem `mudanca-teste` (DATA_DIR no scratchpad) para testar sem mexer nos dados reais.

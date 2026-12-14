@@ -12,9 +12,11 @@ export interface AppOptions {
   dataDir: string;
   /** Pasta com o build do web (servida em produção). */
   webDist?: string;
+  /** Endereço usado nas etiquetas QR. */
+  publicUrl?: string;
 }
 
-export function createApp({ dataDir, webDist }: AppOptions): { app: Express; db: Db } {
+export function createApp({ dataDir, webDist, publicUrl }: AppOptions): { app: Express; db: Db } {
   const db = openDb(dataDir);
   const uploadsDir = path.join(dataDir, 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -27,6 +29,7 @@ export function createApp({ dataDir, webDist }: AppOptions): { app: Express; db:
   app.use('/api/items', itemsRouter(db, uploadsDir));
   app.use('/api/boxes', boxesRouter(db));
   app.use('/api/rooms', roomsRouter(db));
+  app.get('/api/info', (req, res) => res.json({ publicUrl: publicUrl ?? `${req.protocol}://${req.get('host')}` }));
   app.get('/api/summary', (_req, res) => res.json(getSummary(db)));
   app.get('/api/price-suggestion', async (req, res) => {
     const q = String(req.query.q ?? '').trim().slice(0, 120);

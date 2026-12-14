@@ -10,6 +10,18 @@ npm start
 Abra o endereço mostrado no terminal: `http://localhost:3000` no PC e `http://192.168.x.x:3000` no celular (mesma Wi‑Fi).
 Na primeira vez o Windows pode perguntar se libera o Node.js na rede privada: permita para o celular conseguir acessar.
 
+### Ligar sozinho com o Windows
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\instalar-inicio-automatico.ps1
+```
+O app passa a ligar escondido em todo login (registro em `data/servidor.log`). Para desfazer: `scripts\remover-inicio-automatico.ps1`.
+
+### No iPhone
+Abra no Safari e toque em **Compartilhar → Adicionar à Tela de Início**: vira um app com ícone, em tela cheia.
+
+### Etiquetas das caixas
+Em **Caixas → Etiquetas**, imprima e cole nas caixas. O QR abre a caixa no celular (lista do que tem dentro e botão "Marcar como desembalada").
+
 Desenvolvimento: `npm run dev` (porta 5173) · Testes: `npm test`.
 
 Os dados e as fotos ficam em `data/` (fora do git). Use o botão **Backup** no Painel para baixar um zip com tudo.

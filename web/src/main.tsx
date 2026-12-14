@@ -8,6 +8,8 @@ import { Items } from './pages/Items';
 import { Boxes } from './pages/Boxes';
 import { ItemPage } from './pages/ItemPage';
 import { NewItem } from './pages/NewItem';
+import { Labels } from './pages/Labels';
+import { BoxPage } from './pages/BoxPage';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -19,6 +21,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="vendas" element={<Items key="venda" destination="venda" />} />
           <Route path="decidir" element={<Items key="indefinido" destination="indefinido" />} />
           <Route path="caixas" element={<Boxes />} />
+          <Route path="caixas/etiquetas" element={<Labels />} />
+          <Route path="caixa/:id" element={<BoxPage />} />
           <Route path="item/:id" element={<ItemPage />} />
           <Route path="novo" element={<NewItem />} />
         </Route>
