@@ -81,7 +81,7 @@ export function PriceSuggestion({ name, onUse }: Props) {
       {result && !result.available && (
         <p className="text-xs leading-relaxed text-muted">
           {result.reason === 'sem_credenciais'
-            ? 'A sugestão automática fica ativa quando a chave do Mercado Livre for configurada. Enquanto isso, confira os preços nos atalhos abaixo.'
+            ? 'Confira os preços de itens parecidos:'
             : result.reason === 'sem_resultados'
               ? 'Nenhum anúncio parecido encontrado. Tente um nome mais simples (ex.: "bicicleta aro 29").'
               : (result.message ?? 'Não foi possível consultar o Mercado Livre agora.')}

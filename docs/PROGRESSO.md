@@ -12,7 +12,7 @@
 - Acesso remoto via Tailscale: http://100.78.106.11:3000.
 
 ## Próximos passos possíveis
-- Usuário criar app no developers.mercadolivre.com.br e preencher o `.env`; depois testar a busca real (não confirmado se o ML aceita token client_credentials na busca).
+- Decisão (14/12/2026): usuário não vai usar a API do Mercado Livre; os atalhos Enjoei/ML bastam. O código da API continua, inativo sem `.env`.
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).
 - Ideias: etiquetas com QR para caixas, texto pronto de anúncio.
 
