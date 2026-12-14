@@ -1,0 +1,20 @@
+{
+  "name": "mudanca-vendas",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Catálogo de itens da casa para mudança e vendas, com fotos",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c gray,blue \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w web",
+    "start": "npm run build && npm run start -w server",
+    "test": "npm test -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

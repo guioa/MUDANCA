@@ -1,0 +1,155 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import type { Db } from '../db.js';
+import { MOVE_STATUSES } from '../db.js';
+import { HttpError, parseId } from '../http.js';
+
+// ---------------- Caixas ----------------
+const boxSchema = z.object({
+  number: z.number().int().positive().optional(),
+  label: z.string().trim().max(200).optional(),
+  dest_room: z.string().trim().max(100).nullish(),
+  status: z.enum(MOVE_STATUSES).optional(),
+});
+
+const BOX_SELECT = `
+  SELECT b.*, COUNT(i.id) AS item_count,
+    (SELECT json_group_array(t) FROM (
+       SELECT (SELECT thumb FROM photos p WHERE p.item_id = i2.id ORDER BY position, id LIMIT 1) AS t
+       FROM items i2 WHERE i2.box_id = b.id AND t IS NOT NULL LIMIT 4)) AS thumbs
+  FROM boxes b LEFT JOIN items i ON i.box_id = b.id`;
+
+function getBox(db: Db, id: number): Record<string, unknown> {
+  const box = db.prepare(`${BOX_SELECT} WHERE b.id = ? GROUP BY b.id`).get(id) as Record<string, unknown> | undefined;
+  if (!box) throw new HttpError(404, 'Caixa não encontrada');
+  return { ...box, thumbs: JSON.parse(String(box.thumbs ?? '[]')) };
+}
+
+export function boxesRouter(db: Db): Router {
+  const router = Router();
+
+  router.get('/', (_req, res) => {
+    const rows = db.prepare(`${BOX_SELECT} GROUP BY b.id ORDER BY b.number`).all() as Record<string, unknown>[];
+    res.json(rows.map((b) => ({ ...b, thumbs: JSON.parse(String(b.thumbs ?? '[]')) })));
+  });
+
+  router.get('/:id', (req, res) => res.json(getBox(db, parseId(req.params.id))));
+
+  router.post('/', (req, res) => {
+    const data = boxSchema.parse(req.body ?? {});
+    const number =
+      data.number ?? (db.prepare('SELECT COALESCE(MAX(number), 0) + 1 AS n FROM boxes').get() as { n: number }).n;
+    const result = db
+      .prepare('INSERT INTO boxes (number, label, dest_room, status) VALUES (?, ?, ?, ?)')
+      .run(number, data.label ?? '', data.dest_room ?? null, data.status ?? 'a_embalar');
+    res.status(201).json(getBox(db, Number(result.lastInsertRowid)));
+  });
+
+  router.patch('/:id', (req, res) => {
+    const id = parseId(req.params.id);
+    getBox(db, id);
+    const data = boxSchema.parse(req.body ?? {});
+    const keys = Object.keys(data) as (keyof typeof data)[];
+    if (keys.length) {
+      db.prepare(`UPDATE boxes SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(
+        ...keys.map((k) => data[k] ?? null),
+        id,
+      );
+    }
+    // status da caixa vale para os itens dentro dela
+    if (data.status) {
+      db.prepare("UPDATE items SET move_status = ?, updated_at = datetime('now') WHERE box_id = ?").run(data.status, id);
+    }
+    res.json(getBox(db, id));
+  });
+
+  router.delete('/:id', (req, res) => {
+    const id = parseId(req.params.id);
+    getBox(db, id);
+    db.prepare('DELETE FROM boxes WHERE id = ?').run(id);
+    res.status(204).end();
+  });
+
+  return router;
+}
+
+// ---------------- Cômodos ----------------
+const roomSchema = z.object({ name: z.string().trim().min(1, 'Informe o nome do cômodo').max(100) });
+
+export function roomsRouter(db: Db): Router {
+  const router = Router();
+  router.get('/', (_req, res) => res.json(db.prepare('SELECT * FROM rooms ORDER BY name').all()));
+  router.post('/', (req, res) => {
+    const { name } = roomSchema.parse(req.body);
+    const r = db.prepare('INSERT INTO rooms (name) VALUES (?)').run(name);
+    res.status(201).json({ id: Number(r.lastInsertRowid), name });
+  });
+  router.delete('/:id', (req, res) => {
+    db.prepare('DELETE FROM rooms WHERE id = ?').run(parseId(req.params.id));
+    res.status(204).end();
+  });
+  return router;
+}
+
+// ---------------- Resumo ----------------
+export interface Summary {
+  total_items: number;
+  undecided: number;
+  move: { total: number; boxes: number; by_status: Record<string, number> };
+  sale: {
+    total: number;
+    by_status: Record<string, number>;
+    expected_cents: number;
+    sold_cents: number;
+    reserved_cents: number;
+    remaining_cents: number;
+  };
+  by_room: { room: string; mudanca: number; venda: number }[];
+}
+
+export function getSummary(db: Db): Summary {
+  const count = (sql: string, ...p: string[]): number => (db.prepare(sql).get(...p) as { n: number }).n;
+  const groupBy = (dest: string, col: string): Record<string, number> =>
+    Object.fromEntries(
+      (db.prepare(`SELECT ${col} AS k, COUNT(*) AS n FROM items WHERE destination = ? GROUP BY ${col}`).all(dest) as {
+        k: string;
+        n: number;
+      }[]).map((r) => [r.k, r.n]),
+    );
+  const money = db
+    .prepare(
+      `SELECT
+         COALESCE(SUM(price_asked), 0) AS expected,
+         COALESCE(SUM(CASE WHEN sale_status = 'vendido' THEN COALESCE(price_sold, price_asked, 0) END), 0) AS sold,
+         COALESCE(SUM(CASE WHEN sale_status = 'reservado' THEN COALESCE(price_asked, 0) END), 0) AS reserved,
+         COALESCE(SUM(CASE WHEN sale_status <> 'vendido' THEN COALESCE(price_asked, 0) END), 0) AS remaining
+       FROM items WHERE destination = 'venda'`,
+    )
+    .get() as { expected: number; sold: number; reserved: number; remaining: number };
+  const byRoom = db
+    .prepare(
+      `SELECT COALESCE(origin_room, 'Sem cômodo') AS room,
+         SUM(destination = 'mudanca') AS mudanca, SUM(destination = 'venda') AS venda
+       FROM items GROUP BY 1 ORDER BY (SUM(destination = 'mudanca') + SUM(destination = 'venda')) DESC`,
+    )
+    .all() as { room: string; mudanca: number; venda: number }[];
+
+  return {
+    total_items: count('SELECT COUNT(*) AS n FROM items'),
+    undecided: count("SELECT COUNT(*) AS n FROM items WHERE destination = 'indefinido'"),
+    move: {
+      total: count("SELECT COUNT(*) AS n FROM items WHERE destination = 'mudanca'"),
+      boxes: count('SELECT COUNT(*) AS n FROM boxes'),
+      by_status: groupBy('mudanca', 'move_status'),
+    },
+    sale: {
+      total: count("SELECT COUNT(*) AS n FROM items WHERE destination = 'venda'"),
+      by_status: groupBy('venda', 'sale_status'),
+      expected_cents: money.expected,
+      sold_cents: money.sold,
+      reserved_cents: money.reserved,
+      remaining_cents: money.remaining,
+    },
+    by_room: byRoom,
+  };
+}
