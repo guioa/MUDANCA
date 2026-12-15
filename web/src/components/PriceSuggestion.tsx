@@ -41,7 +41,7 @@ export function PriceSuggestion({ name, onUse }: Props) {
 
   const links = result?.links;
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 sm:col-span-2">
+    <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4 sm:col-span-2">
       <div className="flex items-center gap-2 text-sm font-semibold">
         <Sparkles size={16} /> Sugestão de preço
         {isLoading && <span className="text-xs font-normal text-muted">buscando…</span>}

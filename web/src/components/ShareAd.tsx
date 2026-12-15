@@ -79,7 +79,7 @@ export function ShareAd({ item }: { item: Item }) {
           <X size={16} />
         </button>
       </div>
-      <textarea rows={6} className="field bg-white text-sm" value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea rows={6} className="field bg-surface text-sm" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="flex flex-wrap gap-2">
         {canShare && (
           <button type="button" onClick={share} disabled={isSharing} className="btn-dark">

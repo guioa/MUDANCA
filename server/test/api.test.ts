@@ -188,3 +188,66 @@ describe('migração', () => {
     old.close();
   });
 });
+
+describe('ações em vários itens', () => {
+  it('muda o status de vários itens e marca a data de venda', async () => {
+    const a = (await request(app).post('/api/items').send({ name: 'Cadeira A', destination: 'venda' })).body;
+    const b = (await request(app).post('/api/items').send({ name: 'Cadeira B', destination: 'venda' })).body;
+    const res = await request(app).post('/api/items/bulk').send({ ids: [a.id, b.id], patch: { sale_status: 'vendido' } });
+    expect(res.body).toEqual({ updated: 2 });
+    const after = (await request(app).get(`/api/items/${b.id}`)).body;
+    expect(after.sale_status).toBe('vendido');
+    expect(after.sold_at).toBeTruthy();
+  });
+
+  it('recusa alteração vazia, campo não permitido e item inexistente', async () => {
+    const a = (await request(app).post('/api/items').send({ name: 'Mesa' })).body;
+    expect((await request(app).post('/api/items/bulk').send({ ids: [a.id], patch: {} })).status).toBe(400);
+    expect((await request(app).post('/api/items/bulk').send({ ids: [], patch: { move_status: 'embalado' } })).status).toBe(400);
+    expect((await request(app).post('/api/items/bulk').send({ ids: [a.id, 999999], patch: { move_status: 'embalado' } })).status).toBe(404);
+    // nada mudou no item válido (tudo ou nada)
+    expect((await request(app).get(`/api/items/${a.id}`)).body.move_status).toBe('a_embalar');
+  });
+
+  it('exclui vários itens com as fotos', async () => {
+    const a = (await request(app).post('/api/items').send({ name: 'Vaso' })).body;
+    await request(app).post(`/api/items/${a.id}/photos`).attach('photos', await jpeg(), 'v.jpg');
+    const b = (await request(app).post('/api/items').send({ name: 'Quadro' })).body;
+    const res = await request(app).post('/api/items/bulk-delete').send({ ids: [a.id, b.id] });
+    expect(res.body).toEqual({ deleted: 2 });
+    expect((await request(app).get(`/api/items/${a.id}`)).status).toBe(404);
+  });
+});
+
+describe('ajustes e backups', () => {
+  it('salva e limpa a data da mudança', async () => {
+    expect((await request(app).get('/api/settings')).body).toEqual({ move_date: null });
+    expect((await request(app).patch('/api/settings').send({ move_date: '2027-01-15' })).body.move_date).toBe('2027-01-15');
+    expect((await request(app).patch('/api/settings').send({ move_date: '15/01/2027' })).status).toBe(400);
+    expect((await request(app).patch('/api/settings').send({ theme: 'x' })).status).toBe(400);
+    expect((await request(app).patch('/api/settings').send({ move_date: null })).body.move_date).toBeNull();
+  });
+
+  it('faz backup, lista, baixa e protege o nome do arquivo', async () => {
+    const made = await request(app).post('/api/backups');
+    expect(made.status).toBe(201);
+    expect(made.body.name).toMatch(/^banco-\d{4}-\d{2}-\d{2}\.sqlite$/);
+    const list = (await request(app).get('/api/backups')).body;
+    expect(list[0].size).toBeGreaterThan(0);
+    expect((await request(app).get(`/api/backups/${made.body.name}`)).status).toBe(200);
+    expect((await request(app).get('/api/backups/..%2Fbanco.sqlite')).status).toBe(400);
+    expect((await request(app).get('/api/backups/banco-1999-01-01.sqlite')).status).toBe(404);
+  });
+
+  it('não repete o backup do dia e guarda só os 7 mais recentes', async () => {
+    const { runBackup, listBackups } = await import('../src/backup.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mudanca-bkp-'));
+    for (let day = 1; day <= 9; day++) runBackup(db, dir, { now: new Date(2027, 0, day) });
+    expect(runBackup(db, dir, { now: new Date(2027, 0, 9) })).toBeNull();
+    const names = listBackups(dir).map((b) => b.name);
+    expect(names).toHaveLength(7);
+    expect(names[0]).toBe('banco-2027-01-09.sqlite');
+    expect(names).not.toContain('banco-2027-01-02.sqlite');
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});

@@ -11,6 +11,7 @@ import {
   type PlanRoom,
   type Rect,
 } from './geometry';
+import { useThemeColors } from '../theme';
 
 export type PlanMode = 'rooms' | 'furniture';
 export type Selection = { kind: 'room' | 'furniture'; id: number } | null;
@@ -58,6 +59,7 @@ function fitView(rooms: PlanRoom[], furniture: PlanFurniture[], aspect: number):
 
 /** Planta vista de cima, em metros. Arrastar com dedo/mouse; pinça ou roda para zoom. */
 export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomChange, onFurnitureMove }: Props) {
+  const colors = useThemeColors();
   const svgRef = useRef<SVGSVGElement>(null);
   const [view, setView] = useState<View>();
   const drag = useRef<Drag | null>(null);
@@ -230,7 +232,7 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
         aria-label="Planta da casa nova"
       >
         {gridLines.map((l) => (
-          <line key={l.key} {...l.pos} stroke={l.major ? '#dcdcdc' : '#ececec'} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <line key={l.key} {...l.pos} stroke={l.major ? colors.subtle : colors.line} strokeWidth={1} vectorEffect="non-scaling-stroke" />
         ))}
 
         {placedRooms.map((r) => {
@@ -243,8 +245,8 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
                 y={r.plan_y}
                 width={r.plan_w}
                 height={r.plan_d}
-                fill={isSel ? '#ededed' : '#fafafa'}
-                stroke="#111"
+                fill={isSel ? colors.soft : colors.surface}
+                stroke={colors.text}
                 strokeWidth={isSel ? 3 : 2}
                 vectorEffect="non-scaling-stroke"
                 onPointerDown={(e) => {
@@ -263,7 +265,7 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
                 y={r.plan_y + unit * 2}
                 fontSize={unit * 1.6}
                 fontWeight={700}
-                fill="#111"
+                fill={colors.text}
                 pointerEvents="none"
               >
                 {r.name}
@@ -272,7 +274,7 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
                 x={r.plan_x + unit * 0.8}
                 y={r.plan_y + unit * 3.6}
                 fontSize={unit * 1.2}
-                fill="#8a8a8a"
+                fill={colors.muted}
                 pointerEvents="none"
               >
                 {formatSize(r.plan_w, r.plan_d)}
@@ -284,7 +286,7 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
                   width={unit * 2.8}
                   height={unit * 2.8}
                   rx={unit * 0.6}
-                  fill="#111"
+                  fill={colors.accent}
                   style={{ cursor: 'nwse-resize' }}
                   onPointerDown={(e) =>
                     begin(e, {
@@ -319,8 +321,8 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
                 width={rect.w}
                 height={rect.d}
                 rx={0.04}
-                fill={isSel ? '#000' : '#3a3a3a'}
-                stroke={isSel ? '#fff' : 'none'}
+                fill={isSel ? colors.accent : colors.isDark ? '#5c5c66' : '#3a3a3a'}
+                stroke={isSel ? colors.surface : 'none'}
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
                 onPointerDown={(e) => {
@@ -336,7 +338,7 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
                 dominantBaseline="central"
                 fontSize={Math.min(unit * 1.1, short * 0.5, (long / Math.max(f.name.length, 4)) * 1.7)}
                 fontWeight={600}
-                fill="#fff"
+                fill={isSel ? colors.onAccent : '#ffffff'}
                 pointerEvents="none"
               >
                 {f.name}
@@ -347,13 +349,13 @@ export function PlanEditor({ rooms, furniture, mode, selected, onSelect, onRoomC
       </svg>
 
       <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">
-        <button type="button" aria-label="Aproximar" onClick={() => view && setView(zoomedCenter(view, 1 / 1.3))} className="grid size-9 place-items-center rounded-full bg-white text-lg font-semibold shadow">
+        <button type="button" aria-label="Aproximar" onClick={() => view && setView(zoomedCenter(view, 1 / 1.3))} className="grid size-9 place-items-center rounded-full bg-surface text-lg font-semibold shadow">
           +
         </button>
-        <button type="button" aria-label="Afastar" onClick={() => view && setView(zoomedCenter(view, 1.3))} className="grid size-9 place-items-center rounded-full bg-white text-lg font-semibold shadow">
+        <button type="button" aria-label="Afastar" onClick={() => view && setView(zoomedCenter(view, 1.3))} className="grid size-9 place-items-center rounded-full bg-surface text-lg font-semibold shadow">
           −
         </button>
-        <button type="button" onClick={fit} className="rounded-full bg-white px-2 py-1.5 text-[11px] font-semibold shadow">
+        <button type="button" onClick={fit} className="rounded-full bg-surface px-2 py-1.5 text-[11px] font-semibold shadow">
           Ajustar
         </button>
       </div>

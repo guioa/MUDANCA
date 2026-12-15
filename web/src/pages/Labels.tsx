@@ -56,13 +56,13 @@ export function Labels() {
 
 function LabelCard({ box, qrSvg }: { box: Box; qrSvg?: string }) {
   return (
-    <article className="label-card flex items-center gap-5 rounded-3xl border-2 border-neutral-900 bg-white p-5">
+    <article className="label-card flex items-center gap-5 rounded-3xl border-2 border-accent bg-surface p-5">
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold tracking-widest text-muted uppercase">Caixa</p>
         <p className="text-7xl leading-none font-bold tracking-tight">{box.number}</p>
         {box.label && <p className="mt-2 line-clamp-2 text-lg font-semibold">{box.label}</p>}
         {box.dest_room && (
-          <p className="mt-2 inline-flex rounded-full bg-neutral-900 px-3 py-1 text-sm font-semibold text-white">→ {box.dest_room}</p>
+          <p className="mt-2 inline-flex rounded-full bg-black px-3 py-1 text-sm font-semibold text-white">→ {box.dest_room}</p>
         )}
       </div>
       {/* SVG gerado localmente pela biblioteca qrcode a partir do nosso próprio endereço */}

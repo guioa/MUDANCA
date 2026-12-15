@@ -40,7 +40,7 @@ export function BoxPage() {
 
       <section className="card mb-4 flex flex-col gap-5 p-5 md:p-6">
         <div className="flex items-center gap-4">
-          <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-neutral-900 text-4xl font-bold text-white">{box.number}</span>
+          <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-accent text-4xl font-bold text-on-accent">{box.number}</span>
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight">{box.label || `Caixa ${box.number}`}</h1>
             <p className="text-sm text-muted">

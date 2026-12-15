@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './index.css';
+import { initTheme } from './theme';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { Items } from './pages/Items';
@@ -12,6 +13,9 @@ import { Labels } from './pages/Labels';
 import { BoxPage } from './pages/BoxPage';
 import { Rooms } from './pages/Rooms';
 import { Plan } from './pages/Plan';
+import { Settings } from './pages/Settings';
+
+initTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -27,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="caixa/:id" element={<BoxPage />} />
           <Route path="comodos" element={<Rooms />} />
           <Route path="planta" element={<Plan />} />
+          <Route path="ajustes" element={<Settings />} />
           <Route path="item/:id" element={<ItemPage />} />
           <Route path="novo" element={<NewItem />} />
         </Route>

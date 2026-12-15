@@ -3,10 +3,57 @@
 @theme {
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --color-canvas: #f2f2f2;
+  --color-panel: #f7f7f7;
+  --color-surface: #ffffff;
   --color-line: #ececec;
   --color-muted: #8a8a8a;
   --color-soft: #f4f4f4;
+  /* cor de destaque (botões, item ativo, gráfico) e a cor do texto por cima dela */
+  --color-accent: #111111;
+  --color-on-accent: #ffffff;
+  /* cinzas em hex (o 3D e os gráficos leem estes valores) */
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #171717;
 }
+
+/* ---------- Tema escuro: superfícies escuras e a escala de cinzas invertida ---------- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #0d0d0f;
+  --color-panel: #121215;
+  --color-surface: #1b1b1f;
+  --color-line: #2a2a30;
+  --color-muted: #8b8b95;
+  --color-soft: #25252b;
+  --color-neutral-900: #f4f4f5;
+  --color-neutral-800: #e4e4e7;
+  --color-neutral-700: #d4d4d8;
+  --color-neutral-600: #a8a8b0;
+  --color-neutral-500: #8b8b93;
+  --color-neutral-400: #6f6f78;
+  --color-neutral-300: #3d3d45;
+  --color-accent: #f4f4f5;
+  --color-on-accent: #111111;
+}
+
+/* ---------- Cores de destaque (claro / escuro) ---------- */
+:root[data-accent='azul'] { --color-accent: #2563eb; --color-on-accent: #ffffff; }
+:root[data-theme='dark'][data-accent='azul'] { --color-accent: #4f8bff; --color-on-accent: #ffffff; }
+:root[data-accent='verde'] { --color-accent: #047857; --color-on-accent: #ffffff; }
+:root[data-theme='dark'][data-accent='verde'] { --color-accent: #34d399; --color-on-accent: #04241a; }
+:root[data-accent='roxo'] { --color-accent: #7c3aed; --color-on-accent: #ffffff; }
+:root[data-theme='dark'][data-accent='roxo'] { --color-accent: #a78bfa; --color-on-accent: #1d0f40; }
+:root[data-accent='laranja'] { --color-accent: #c2410c; --color-on-accent: #ffffff; }
+:root[data-theme='dark'][data-accent='laranja'] { --color-accent: #fb923c; --color-on-accent: #2a1204; }
+:root[data-accent='rosa'] { --color-accent: #be185d; --color-on-accent: #ffffff; }
+:root[data-theme='dark'][data-accent='rosa'] { --color-accent: #f472b6; --color-on-accent: #3a0a20; }
+:root[data-accent='terracota'] { --color-accent: #9a4a32; --color-on-accent: #ffffff; }
+:root[data-theme='dark'][data-accent='terracota'] { --color-accent: #e08b6d; --color-on-accent: #2b120a; }
 
 html,
 body,
@@ -16,25 +63,26 @@ body,
 body {
   @apply bg-canvas font-sans text-neutral-900 antialiased;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 @utility card {
-  @apply rounded-3xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)];
+  @apply rounded-3xl bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)];
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50;
 }
 @utility btn-dark {
-  @apply btn bg-neutral-900 text-white hover:bg-black;
+  @apply btn bg-accent text-on-accent hover:opacity-90;
 }
 @utility btn-outline {
-  @apply btn border border-neutral-300 bg-white text-neutral-900 hover:bg-soft;
+  @apply btn border border-neutral-300 bg-surface text-neutral-900 hover:bg-soft;
 }
 @utility btn-ghost {
   @apply btn text-neutral-700 hover:bg-soft;
 }
 @utility field {
-  @apply w-full rounded-2xl border border-line bg-soft px-4 py-3 text-[15px] outline-none transition placeholder:text-muted focus:border-neutral-900 focus:bg-white;
+  @apply w-full rounded-2xl border border-line bg-soft px-4 py-3 text-[15px] outline-none transition placeholder:text-muted focus:border-accent focus:bg-surface;
 }
 @utility label {
   @apply mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase;
@@ -49,6 +97,11 @@ body {
   }
   body {
     background: white;
+    color: #111;
+  }
+  .label-card {
+    background: white !important;
+    color: #111 !important;
   }
   .no-print {
     display: none !important;

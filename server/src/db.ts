@@ -82,6 +82,7 @@ const ADDED_COLUMNS: Record<string, [string, string][]> = {
 };
 
 export function migrate(db: Db): void {
+  db.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)');
   for (const [table, columns] of Object.entries(ADDED_COLUMNS)) {
     const existing = new Set((db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name));
     for (const [name, type] of columns) {

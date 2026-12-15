@@ -123,7 +123,7 @@ export function Plan() {
               </span>
             </div>
           )}
-          <div className="h-[62vh] min-h-[380px] flex-1 bg-white">
+          <div className="h-[62vh] min-h-[380px] flex-1 bg-surface">
             {viewMode === '2d' ? (
               <PlanEditor
                 rooms={rooms}
@@ -272,7 +272,7 @@ function PanelHeader({ icon, title, onClose }: { icon: React.ReactNode; title: s
 
 function RoomPanel({ room, onResize, onRemove, onClose }: { room: Room & { plan_w: number; plan_d: number }; onResize: (w: number, d: number) => void; onRemove: () => void; onClose: () => void }) {
   return (
-    <section className="card p-4 ring-2 ring-neutral-900">
+    <section className="card p-4 ring-2 ring-accent">
       <PanelHeader icon={<DoorOpen size={17} />} title={room.name} onClose={onClose} />
       <div className="flex gap-2">
         <NumberField label="Largura" value={room.plan_w} suffix="m" step={0.1} onCommit={(w) => onResize(Math.min(30, Math.max(0.5, w)), room.plan_d)} />
@@ -292,7 +292,7 @@ function FurniturePanel({ item, onChange, onRemove, onClose }: { item: Item; onC
   const h = item.height_cm ?? DEFAULT_FURNITURE_CM.h;
   const hasSize = item.width_cm != null && item.depth_cm != null;
   return (
-    <section className="card p-4 ring-2 ring-neutral-900">
+    <section className="card p-4 ring-2 ring-accent">
       <PanelHeader icon={<BoxIcon size={17} />} title={item.name} onClose={onClose} />
       <div className="flex gap-2">
         <NumberField label="Larg." value={w} suffix="cm" step={1} onCommit={(v) => onChange({ width_cm: Math.round(v) })} />

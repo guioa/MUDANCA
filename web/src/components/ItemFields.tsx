@@ -113,7 +113,7 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
               <select
                 value={draft.box_id ?? ''}
                 onChange={(e) => set({ box_id: e.target.value ? Number(e.target.value) : null })}
-                className="field bg-white"
+                className="field bg-surface"
               >
                 <option value="">Sem caixa (item solto)</option>
                 {boxes.map((b) => (
@@ -141,7 +141,7 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
                 <input
                   key={key}
                   inputMode="numeric"
-                  className="field bg-white"
+                  className="field bg-surface"
                   placeholder={ph}
                   aria-label={`${ph} em centímetros`}
                   value={draft[key] ?? ''}
@@ -172,7 +172,7 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
             <span className="label">Preço pedido (R$)</span>
             <input
               inputMode="decimal"
-              className="field bg-white"
+              className="field bg-surface"
               placeholder="0,00"
               value={draft.priceAskedText ?? ''}
               onChange={(e) => set({ priceAskedText: e.target.value })}
@@ -196,7 +196,7 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
                   <span className="label">Vendido por (R$)</span>
                   <input
                     inputMode="decimal"
-                    className="field bg-white"
+                    className="field bg-surface"
                     placeholder={draft.priceAskedText || '0,00'}
                     value={draft.priceSoldText ?? ''}
                     onChange={(e) => set({ priceSoldText: e.target.value })}
@@ -207,13 +207,13 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
                 <>
                   <div>
                     <span className="label">Comprador</span>
-                    <input className="field bg-white" value={draft.buyer_name ?? ''} onChange={(e) => set({ buyer_name: e.target.value })} />
+                    <input className="field bg-surface" value={draft.buyer_name ?? ''} onChange={(e) => set({ buyer_name: e.target.value })} />
                   </div>
                   <div>
                     <span className="label">Contato (telefone / WhatsApp)</span>
                     <input
                       inputMode="tel"
-                      className="field bg-white"
+                      className="field bg-surface"
                       value={draft.buyer_contact ?? ''}
                       onChange={(e) => set({ buyer_contact: e.target.value })}
                     />

@@ -14,7 +14,7 @@ const dataDir = process.env.DATA_DIR ?? path.join(root, 'data');
 const port = Number(process.env.API_PORT ?? 3000);
 
 const publicUrl = publicBaseUrl(port);
-const { app } = createApp({ dataDir, webDist: path.join(root, 'web', 'dist'), publicUrl });
+const { app } = createApp({ dataDir, webDist: path.join(root, 'web', 'dist'), publicUrl, autoBackup: true });
 
 app.listen(port, '0.0.0.0', () => {
   const lines = [

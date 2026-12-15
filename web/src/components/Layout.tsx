@@ -1,5 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Archive, DoorOpen, HelpCircle, Home, Map as MapIcon, Package, Plus, Tag, Truck } from 'lucide-react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Archive, DoorOpen, HelpCircle, Home, Map as MapIcon, Package, Plus, Settings as SettingsIcon, Tag, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 const NAV: { to: string; label: string; short: string; icon: LucideIcon }[] = [
@@ -10,12 +10,13 @@ const NAV: { to: string; label: string; short: string; icon: LucideIcon }[] = [
   { to: '/decidir', label: 'A decidir', short: 'Decidir', icon: HelpCircle },
   { to: '/comodos', label: 'Cômodos', short: 'Cômodos', icon: DoorOpen },
   { to: '/planta', label: 'Planta 3D', short: 'Planta', icon: MapIcon },
+  { to: '/ajustes', label: 'Ajustes', short: 'Ajustes', icon: SettingsIcon },
 ];
 
 export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="grid size-9 place-items-center rounded-xl bg-neutral-900 text-white">
+      <span className="grid size-9 place-items-center rounded-xl bg-accent text-on-accent">
         <Archive size={18} />
       </span>
       <span className="text-lg leading-tight font-bold tracking-tight">
@@ -40,7 +41,7 @@ export function Layout() {
               end={to === '/'}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
-                  isActive ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-soft hover:text-neutral-900'
+                  isActive ? 'bg-accent text-on-accent' : 'text-neutral-600 hover:bg-soft hover:text-neutral-900'
                 }`
               }
             >
@@ -58,15 +59,18 @@ export function Layout() {
       </aside>
 
       {/* Conteúdo */}
-      <main className="min-w-0 flex-1 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:rounded-3xl md:bg-[#f7f7f7] md:px-8 md:pt-8 md:pb-10 lg:ml-6">
-        <div className="no-print mb-5 md:hidden">
+      <main className="min-w-0 flex-1 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:rounded-3xl md:bg-panel md:px-8 md:pt-8 md:pb-10 lg:ml-6">
+        <div className="no-print mb-5 flex items-center justify-between md:hidden">
           <Logo />
+          <Link to="/ajustes" aria-label="Ajustes e aparência" className="grid size-10 place-items-center rounded-full bg-surface text-neutral-700 shadow-sm">
+            <SettingsIcon size={19} />
+          </Link>
         </div>
         <Outlet />
       </main>
 
       {/* Barra inferior (celular) */}
-      <nav className="no-print fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-around rounded-full bg-neutral-900 px-2 py-2 text-white shadow-2xl md:hidden">
+      <nav className="no-print fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-around rounded-full bg-accent px-2 py-2 text-on-accent shadow-2xl md:hidden">
         {NAV.slice(0, 2).map((n) => (
           <BottomLink key={n.to} {...n} />
         ))}
@@ -74,7 +78,7 @@ export function Layout() {
           type="button"
           aria-label="Novo item"
           onClick={() => navigate('/novo')}
-          className="grid size-12 place-items-center rounded-full bg-white text-neutral-900 shadow-lg active:scale-95"
+          className="grid size-12 place-items-center rounded-full bg-on-accent text-accent shadow-lg active:scale-95"
         >
           <Plus size={24} />
         </button>
@@ -92,7 +96,7 @@ function BottomLink({ to, short, icon: Icon }: { to: string; short: string; icon
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `flex w-14 flex-col items-center gap-0.5 rounded-full py-1 text-[10px] font-medium ${isActive ? 'text-white' : 'text-neutral-400'}`
+        `flex w-14 flex-col items-center gap-0.5 rounded-full py-1 text-[10px] font-medium ${isActive ? 'text-on-accent' : 'text-on-accent/55'}`
       }
     >
       <Icon size={20} />

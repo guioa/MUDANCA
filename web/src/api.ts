@@ -93,6 +93,19 @@ export interface PriceSuggestionResult {
 
 export type ItemInput = Partial<Omit<Item, 'id' | 'photos' | 'cover_thumb' | 'photo_count' | 'box_number' | 'created_at' | 'updated_at' | 'sold_at'>>;
 
+export interface Settings {
+  move_date: string | null;
+}
+
+export interface BackupInfo {
+  name: string;
+  size: number;
+  created_at: string;
+}
+
+/** Campos que dá para mudar em vários itens de uma vez. */
+export type BulkPatch = Partial<Pick<Item, 'destination' | 'origin_room' | 'dest_room' | 'box_id' | 'move_status' | 'sale_status'>>;
+
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   if (!res.ok) {
@@ -139,6 +152,12 @@ export const api = {
   removeRoomFromPlan: (id: number) => call<Room>(`/api/rooms/${id}/plan`, { method: 'DELETE' }),
   deleteRoom: (id: number) => call<void>(`/api/rooms/${id}`, { method: 'DELETE' }),
   summary: () => call<Summary>('/api/summary'),
+  settings: () => call<Settings>('/api/settings'),
+  updateSettings: (patch: Partial<Settings>) => call<Settings>('/api/settings', json('PATCH', patch)),
+  backups: () => call<BackupInfo[]>('/api/backups'),
+  runBackup: () => call<{ name: string; backups: BackupInfo[] }>('/api/backups', json('POST', {})),
+  bulkUpdateItems: (ids: number[], patch: BulkPatch) => call<{ updated: number }>('/api/items/bulk', json('POST', { ids, patch })),
+  bulkDeleteItems: (ids: number[]) => call<{ deleted: number }>('/api/items/bulk-delete', json('POST', { ids })),
   priceSuggestion: (q: string) => call<PriceSuggestionResult>(`/api/price-suggestion?q=${encodeURIComponent(q)}`),
 };
 

@@ -76,7 +76,7 @@ export function NewItem() {
                   type="button"
                   aria-label="Remover foto"
                   onClick={() => setFiles((cur) => cur.filter((_, j) => j !== i))}
-                  className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-white/90 text-neutral-800"
+                  className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-surface/90 text-neutral-800"
                 >
                   <X size={14} />
                 </button>

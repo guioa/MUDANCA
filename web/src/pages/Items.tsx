@@ -1,10 +1,12 @@
+import { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Download, PackageOpen, Plus, Search } from 'lucide-react';
 import { api, type Destination } from '../api';
 import { ItemList } from '../components/ItemList';
 import { EmptyState, ErrorBox, PageHeader, Segmented, StatCard, useLoad } from '../components/ui';
 import { MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL, money } from '../format';
-import { CheckCircle2, Clock, DoorOpen, Map as MapIcon, Package, Tag, Wallet } from 'lucide-react';
+import { CheckCircle2, CheckSquare, Clock, DoorOpen, Map as MapIcon, Package, Tag, Wallet } from 'lucide-react';
+import { BulkBar } from '../components/BulkBar';
 
 const TITLES: Record<Destination, { title: string; subtitle: string }> = {
   mudanca: { title: 'Mudança', subtitle: 'Itens que vão para a casa nova.' },
@@ -25,7 +27,11 @@ export function Items({ destination }: { destination: Destination }) {
     setParams(next, { replace: true });
   };
 
-  const { data: items, error } = useLoad(
+  const [isSelecting, setIsSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [notice, setNotice] = useState<string>();
+
+  const { data: items, error, reload } = useLoad(
     () =>
       api.items({
         destination,
@@ -37,7 +43,34 @@ export function Items({ destination }: { destination: Destination }) {
     [destination, status, room, q],
   );
   const { data: rooms } = useLoad(() => api.rooms(), []);
-  const { data: summary } = useLoad(() => api.summary(), [destination]);
+  const { data: summary, reload: reloadSummary } = useLoad(() => api.summary(), [destination]);
+
+  // some a mensagem de "itens atualizados" depois de alguns segundos
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(undefined), 3500);
+    return () => clearTimeout(id);
+  }, [notice]);
+
+  const toggle = (id: number) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAll = (ids: number[]) =>
+    setSelectedIds((prev) => (ids.every((id) => prev.has(id)) ? new Set() : new Set(ids)));
+  const stopSelecting = () => {
+    setIsSelecting(false);
+    setSelectedIds(new Set());
+  };
+  const handleBulkDone = (message: string) => {
+    stopSelecting();
+    setNotice(message);
+    reload();
+    reloadSummary();
+  };
 
   const statusOptions =
     destination === 'mudanca'
@@ -75,6 +108,11 @@ export function Items({ destination }: { destination: Destination }) {
               <a href={csv} className="btn-outline">
                 Exportar <Download size={15} />
               </a>
+            )}
+            {!!items?.length && (
+              <button type="button" onClick={() => (isSelecting ? stopSelecting() : setIsSelecting(true))} className={isSelecting ? 'btn-dark' : 'btn-outline'}>
+                <CheckSquare size={15} /> {isSelecting ? 'Selecionando' : 'Selecionar'}
+              </button>
             )}
             <Link to={`/novo?destino=${destination}`} className="btn-dark">
               <Plus size={16} /> Novo
@@ -119,6 +157,11 @@ export function Items({ destination }: { destination: Destination }) {
           </div>
         </div>
         <ErrorBox message={error} />
+        {notice && (
+          <p role="status" className="mb-3 rounded-2xl bg-soft px-4 py-2.5 text-sm font-medium">
+            ✓ {notice}
+          </p>
+        )}
         {items && items.length === 0 ? (
           <EmptyState
             icon={PackageOpen}
@@ -126,9 +169,13 @@ export function Items({ destination }: { destination: Destination }) {
             text={q || room || status ? 'Nenhum item com esses filtros.' : 'Cadastre itens tirando fotos pelo celular.'}
           />
         ) : (
-          items && <ItemList items={items} />
+          items && (
+            <ItemList items={items} selection={isSelecting ? { ids: selectedIds, onToggle: toggle, onToggleAll: toggleAll } : undefined} />
+          )
         )}
       </section>
+      {isSelecting && <BulkBar destination={destination} ids={[...selectedIds]} onDone={handleBulkDone} onCancel={stopSelecting} />}
+      {isSelecting && <div className="h-28" aria-hidden />}
     </div>
   );
 }

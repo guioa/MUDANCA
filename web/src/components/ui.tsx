@@ -42,7 +42,7 @@ export function StatCard({ icon: Icon, value, label, isHighlighted, onClick }: S
       className="card flex min-w-[132px] flex-1 flex-col items-center gap-2 px-3 py-5 text-center transition hover:-translate-y-0.5"
     >
       <span
-        className={`grid size-10 place-items-center rounded-full ${isHighlighted ? 'bg-neutral-900 text-white' : 'bg-soft text-neutral-700'}`}
+        className={`grid size-10 place-items-center rounded-full ${isHighlighted ? 'bg-accent text-on-accent' : 'bg-soft text-neutral-700'}`}
       >
         <Icon size={18} strokeWidth={2} />
       </span>
@@ -54,7 +54,7 @@ export function StatCard({ icon: Icon, value, label, isHighlighted, onClick }: S
 
 export function Pill({ children, tone = 'soft' }: { children: ReactNode; tone?: 'soft' | 'dark' | 'outline' }) {
   const toneClass =
-    tone === 'dark' ? 'bg-neutral-900 text-white' : tone === 'outline' ? 'bg-white border border-neutral-300 text-neutral-700' : '';
+    tone === 'dark' ? 'bg-accent text-on-accent' : tone === 'outline' ? 'bg-surface border border-neutral-300 text-neutral-700' : '';
   return <span className={`pill ${toneClass}`}>{children}</span>;
 }
 
@@ -98,7 +98,7 @@ export function Segmented<T extends string>({
           type="button"
           onClick={() => onChange(o.value)}
           className={`rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition ${
-            value === o.value ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'
+            value === o.value ? 'bg-accent text-on-accent' : 'text-neutral-600 hover:text-neutral-900'
           }`}
         >
           {o.label}

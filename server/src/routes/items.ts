@@ -35,6 +35,15 @@ const createSchema = itemFields;
 const updateSchema = itemFields.partial();
 type ItemInput = z.infer<typeof updateSchema>;
 
+/** Campos que podem mudar em vários itens de uma vez. */
+const bulkPatch = itemFields
+  .pick({ destination: true, origin_room: true, dest_room: true, box_id: true, move_status: true, sale_status: true })
+  .partial()
+  .refine((p) => Object.keys(p).length > 0, 'Escolha o que alterar');
+const idList = z.array(z.number().int().positive()).min(1, 'Selecione pelo menos um item').max(500);
+const bulkUpdateSchema = z.object({ ids: idList, patch: bulkPatch });
+const bulkDeleteSchema = z.object({ ids: idList });
+
 const listQuery = z.object({
   destination: z.enum(DESTINATIONS).optional(),
   room: z.string().optional(),
@@ -100,6 +109,38 @@ export function itemsRouter(db: Db, uploadsDir: string): Router {
     }
     const sql = `${ITEM_SELECT} ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY i.updated_at DESC, i.id DESC`;
     res.json(db.prepare(sql).all(...params));
+  });
+
+  /** Altera vários itens de uma vez (tudo ou nada). */
+  router.post('/bulk', (req, res) => {
+    const { ids, patch } = bulkUpdateSchema.parse(req.body);
+    const items = ids.map((id) => getItem(db, id)); // 404 se algum não existir
+    db.exec('BEGIN');
+    try {
+      for (const current of items) {
+        const data = withDerived(patch, current);
+        const keys = Object.keys(data) as (keyof typeof data)[];
+        db.prepare(`UPDATE items SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ?`).run(
+          ...keys.map((k) => data[k] ?? null),
+          current.id as number,
+        );
+      }
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
+    res.json({ updated: items.length });
+  });
+
+  /** Exclui vários itens (e as fotos deles). */
+  router.post('/bulk-delete', async (req, res) => {
+    const { ids } = bulkDeleteSchema.parse(req.body);
+    const marks = ids.map(() => '?').join(', ');
+    const photos = db.prepare(`SELECT * FROM photos WHERE item_id IN (${marks})`).all(...ids) as unknown as PhotoRow[];
+    const result = db.prepare(`DELETE FROM items WHERE id IN (${marks})`).run(...ids);
+    await Promise.all(photos.map((p) => deleteImage(uploadsDir, p)));
+    res.json({ deleted: Number(result.changes) });
   });
 
   router.get('/:id', (req, res) => {

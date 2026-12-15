@@ -18,6 +18,12 @@
 - Planta 3D (`/planta`, 14/12/2026): editor 2D em SVG (`web/src/plan/PlanEditor.tsx`) para desenhar cômodos em metros e arrastar móveis (toque, pinça, encaixe de 10 cm, girar 90°); vista 3D com three.js / @react-three/fiber / drei (`web/src/plan/Plan3D.tsx`, carregada só quando aberta). Medidas do móvel (cm) no formulário do item. Banco: colunas `plan_*` em rooms e `width_cm/depth_cm/height_cm/plan_x/plan_y/plan_rot` em items, criadas por migração automática (`migrate` em `server/src/db.ts`). Rotas `PUT`/`DELETE /api/rooms/:id/plan`. Testes: 23 no server + 9 de geometria no web.
 - Decisão: plugins de planta 3D do catálogo (Simple House Planner, WalkMyPlan) não foram usados — rodam nos sites deles e não ligam aos itens.
 
+- Temas e funções úteis (14/12/2026):
+  - Tela **Ajustes** (`/ajustes`, `web/src/pages/Settings.tsx`): tema claro/escuro/automático e 7 cores de destaque. Fica em cada aparelho (localStorage `mudanca-tema`, `web/src/theme.ts`); o `index.html` aplica antes de desenhar. Cores em tokens CSS (`--color-accent`, `--color-on-accent`, `--color-surface`, `--color-panel`, escala neutral invertida no escuro) em `web/src/index.css`; gráfico, planta 2D e 3D leem as cores por `useThemeColors()`.
+  - Dia da mudança (tabela `settings`, `GET/PATCH /api/settings`): contagem e barra "% embalado" no Painel (`web/src/progress.ts`).
+  - Selecionar vários itens nas listas (`BulkBar.tsx`): status, caixa, cômodo, mover de aba, excluir. Rotas `POST /api/items/bulk` (tudo ou nada) e `/api/items/bulk-delete`.
+  - Backup automático diário do banco em `data/backups` (guarda 7; `server/src/backup.ts`), lista e download em Ajustes (`/api/backups`).
+
 ## Próximos passos possíveis
 - Decisão (14/12/2026): usuário não vai usar a API do Mercado Livre; os atalhos Enjoei/ML bastam. O código da API continua, inativo sem `.env`.
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).

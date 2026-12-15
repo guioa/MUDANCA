@@ -96,10 +96,10 @@ export function ItemPage() {
             )}
             {photos.length > 1 && (
               <>
-                <button type="button" onClick={() => step(-1)} aria-label="Anterior" className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow">
+                <button type="button" onClick={() => step(-1)} aria-label="Anterior" className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-surface/90 shadow">
                   <ChevronLeft size={18} />
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="Próxima" className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow">
+                <button type="button" onClick={() => step(1)} aria-label="Próxima" className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-surface/90 shadow">
                   <ChevronRight size={18} />
                 </button>
               </>
@@ -107,7 +107,7 @@ export function ItemPage() {
             {current && (
               <div className="absolute right-3 bottom-3 flex gap-2">
                 {active > 0 && (
-                  <button type="button" disabled={isBusy} onClick={() => makeCover(current.id)} className="btn bg-white/90 py-1.5 text-xs shadow">
+                  <button type="button" disabled={isBusy} onClick={() => makeCover(current.id)} className="btn bg-surface/90 py-1.5 text-xs shadow">
                     <Star size={14} /> Usar como capa
                   </button>
                 )}
@@ -116,7 +116,7 @@ export function ItemPage() {
                   disabled={isBusy}
                   aria-label="Excluir foto"
                   onClick={() => window.confirm('Excluir esta foto?') && run(() => api.deletePhoto(item.id, current.id)).then(() => setActive(0))}
-                  className="grid size-8 place-items-center rounded-full bg-white/90 text-red-600 shadow"
+                  className="grid size-8 place-items-center rounded-full bg-surface/90 text-red-600 shadow"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -126,7 +126,7 @@ export function ItemPage() {
           {photos.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
               {photos.map((p, i) => (
-                <button key={p.id} type="button" onClick={() => setActive(i)} className={`shrink-0 rounded-xl ring-2 ${i === active ? 'ring-neutral-900' : 'ring-transparent'}`}>
+                <button key={p.id} type="button" onClick={() => setActive(i)} className={`shrink-0 rounded-xl ring-2 ${i === active ? 'ring-accent' : 'ring-transparent'}`}>
                   <img src={photoUrl(p.thumb)} alt="" className="size-16 rounded-xl object-cover" />
                 </button>
               ))}

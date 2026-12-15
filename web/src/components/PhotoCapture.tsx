@@ -25,7 +25,7 @@ export function PhotoCapture({ onFiles, isBusy, compact }: Props) {
         type="button"
         disabled={isBusy}
         onClick={() => cameraRef.current?.click()}
-        className={`flex items-center justify-center gap-2 rounded-2xl bg-neutral-900 text-sm font-semibold text-white transition active:scale-[0.98] disabled:opacity-50 ${size}`}
+        className={`flex items-center justify-center gap-2 rounded-2xl bg-accent text-sm font-semibold text-on-accent transition active:scale-[0.98] disabled:opacity-50 ${size}`}
       >
         <Camera size={compact ? 18 : 24} /> Tirar foto
       </button>

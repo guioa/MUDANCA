@@ -67,10 +67,10 @@ export function Boxes() {
         {boxes?.map((box) => {
           const isOpen = openId === box.id;
           return (
-            <article key={box.id} className={`card flex flex-col gap-4 p-5 transition ${isOpen ? 'ring-2 ring-neutral-900' : ''}`}>
+            <article key={box.id} className={`card flex flex-col gap-4 p-5 transition ${isOpen ? 'ring-2 ring-accent' : ''}`}>
               <header className="flex items-start justify-between gap-3">
                 <button type="button" className="flex items-center gap-3 text-left" onClick={() => setOpenId(isOpen ? undefined : box.id)}>
-                  <span className="grid size-12 place-items-center rounded-2xl bg-neutral-900 text-lg font-bold text-white">{box.number}</span>
+                  <span className="grid size-12 place-items-center rounded-2xl bg-accent text-lg font-bold text-on-accent">{box.number}</span>
                   <span>
                     <span className="block font-bold">{box.label || `Caixa ${box.number}`}</span>
                     <span className="text-xs text-muted">

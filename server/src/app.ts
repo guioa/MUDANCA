@@ -7,6 +7,8 @@ import { itemsRouter } from './routes/items.js';
 import { boxesRouter, getSummary, roomsRouter } from './routes/catalog.js';
 import { exportRouter } from './routes/export.js';
 import { suggestPrice } from './pricing.js';
+import { backupsRouter, settingsRouter } from './routes/settings.js';
+import { scheduleDailyBackup } from './backup.js';
 
 export interface AppOptions {
   dataDir: string;
@@ -14,12 +16,18 @@ export interface AppOptions {
   webDist?: string;
   /** Endereço usado nas etiquetas QR. */
   publicUrl?: string;
+  /** Faz backup diário do banco em data/backups (ligado no servidor real, desligado nos testes). */
+  autoBackup?: boolean;
 }
 
-export function createApp({ dataDir, webDist, publicUrl }: AppOptions): { app: Express; db: Db } {
+export function createApp({ dataDir, webDist, publicUrl, autoBackup = false }: AppOptions): { app: Express; db: Db } {
   const db = openDb(dataDir);
   const uploadsDir = path.join(dataDir, 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
+
+  if (autoBackup) {
+    scheduleDailyBackup(db, dataDir, (e) => process.stderr.write(`Falha no backup automático: ${String(e)}\n`));
+  }
 
   const app = express();
   app.disable('x-powered-by');
@@ -40,6 +48,8 @@ export function createApp({ dataDir, webDist, publicUrl }: AppOptions): { app: E
     res.json(await suggestPrice(q));
   });
   app.use('/api/export', exportRouter(db, dataDir));
+  app.use('/api/settings', settingsRouter(db));
+  app.use('/api/backups', backupsRouter(db, dataDir));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota não encontrada' }));
 
   if (webDist && fs.existsSync(webDist)) {

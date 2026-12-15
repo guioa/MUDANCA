@@ -1,14 +1,19 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CheckCircle2, Download, HelpCircle, Package, PackageOpen, Tag, Truck, Wallet } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Download, HelpCircle, Package, PackageOpen, Tag, Truck, Wallet } from 'lucide-react';
 import { api } from '../api';
 import { ItemList } from '../components/ItemList';
 import { EmptyState, ErrorBox, Pill, StatCard, Thumb, useLoad } from '../components/ui';
 import { SALE_STATUS_LABEL, money, shortDate } from '../format';
+import { useThemeColors } from '../theme';
+import { countdownLabel, daysUntil, formatMoveDate, packProgress } from '../progress';
+import type { Summary } from '../api';
 
 export function Home() {
   const navigate = useNavigate();
+  const colors = useThemeColors();
   const { data: summary, error } = useLoad(() => api.summary(), []);
+  const { data: settings } = useLoad(() => api.settings(), []);
   const { data: recent } = useLoad(() => api.items(), []);
   const { data: reserved } = useLoad(() => api.items({ destination: 'venda', sale_status: 'reservado' }), []);
   const { data: undecided } = useLoad(() => api.items({ destination: 'indefinido' }), []);
@@ -19,6 +24,8 @@ export function Home() {
   return (
     <div className="flex flex-col gap-5">
       <ErrorBox message={error} />
+
+      {settings && <MoveCountdown moveDate={settings.move_date} summary={summary} />}
 
       {/* Quick stats */}
       <section className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
@@ -48,7 +55,7 @@ export function Home() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold">Itens por cômodo</h2>
             <div className="flex items-center gap-4 text-xs text-muted">
-              <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-neutral-900" /> Mudança</span>
+              <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-accent" /> Mudança</span>
               <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-neutral-300" /> Venda</span>
             </div>
           </div>
@@ -56,15 +63,15 @@ export function Home() {
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} barGap={4} margin={{ left: -24, right: 4 }}>
-                  <CartesianGrid vertical={false} stroke="#efefef" />
-                  <XAxis dataKey="room" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#8a8a8a' }} interval={0} />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#8a8a8a' }} />
+                  <CartesianGrid vertical={false} stroke={colors.line} />
+                  <XAxis dataKey="room" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: colors.muted }} interval={0} />
+                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: colors.muted }} />
                   <Tooltip
-                    cursor={{ fill: '#f4f4f4' }}
-                    contentStyle={{ borderRadius: 14, border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.08)', fontSize: 12 }}
+                    cursor={{ fill: colors.soft }}
+                    contentStyle={{ borderRadius: 14, border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.08)', fontSize: 12, background: colors.surface, color: colors.text }}
                   />
-                  <Bar dataKey="Mudança" fill="#111" radius={[6, 6, 6, 6]} maxBarSize={14} />
-                  <Bar dataKey="Venda" fill="#d4d4d4" radius={[6, 6, 6, 6]} maxBarSize={14} />
+                  <Bar dataKey="Mudança" fill={colors.accent} radius={[6, 6, 6, 6]} maxBarSize={14} />
+                  <Bar dataKey="Venda" fill={colors.subtle} radius={[6, 6, 6, 6]} maxBarSize={14} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -116,5 +123,57 @@ export function Home() {
         )}
       </section>
     </div>
+  );
+}
+
+/** Contagem para o dia da mudança + barra de quanto já está embalado. */
+function MoveCountdown({ moveDate, summary }: { moveDate: string | null; summary: Summary | undefined }) {
+  if (!moveDate) {
+    return (
+      <Link to="/ajustes" className="card flex items-center gap-3 p-4 text-sm hover:bg-soft">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-soft">
+          <CalendarDays size={18} />
+        </span>
+        <span>
+          <strong>Quando é a mudança?</strong> <span className="text-muted">Defina a data para ver a contagem e o andamento.</span>
+        </span>
+      </Link>
+    );
+  }
+  const days = daysUntil(moveDate);
+  const progress = packProgress(summary?.move.by_status ?? {});
+  return (
+    <section className="card flex flex-col gap-4 p-5 md:flex-row md:items-center md:gap-8 md:p-6">
+      <div className="flex items-center gap-4">
+        <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-accent text-on-accent">
+          <span className="text-center leading-none">
+            <span className="block text-2xl font-bold">{Math.abs(days)}</span>
+            <span className="text-[10px] font-semibold uppercase">{Math.abs(days) === 1 ? 'dia' : 'dias'}</span>
+          </span>
+        </span>
+        <div>
+          <p className="text-xl font-bold tracking-tight">{countdownLabel(days)}</p>
+          <p className="text-sm text-muted first-letter:uppercase">{formatMoveDate(moveDate)}</p>
+        </div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
+          <span className="font-semibold">{progress.percent}% embalado</span>
+          <span className="text-xs text-muted">
+            {progress.packed} de {progress.total} itens · {progress.moved} já na casa nova
+          </span>
+        </div>
+        <div
+          className="h-3 overflow-hidden rounded-full bg-soft"
+          role="progressbar"
+          aria-valuenow={progress.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Itens da mudança já embalados"
+        >
+          <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${progress.percent}%` }} />
+        </div>
+      </div>
+    </section>
   );
 }
