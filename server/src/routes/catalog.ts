@@ -75,14 +75,24 @@ export function boxesRouter(db: Db): Router {
 
 // ---------------- Cômodos ----------------
 const roomSchema = z.object({ name: z.string().trim().min(1, 'Informe o nome do cômodo').max(100) });
+const roomPlanSchema = z
+  .object({
+    x: z.number().min(-100).max(200),
+    y: z.number().min(-100).max(200),
+    w: z.number().min(0.5, 'Cômodo muito pequeno').max(30, 'Cômodo muito grande'),
+    d: z.number().min(0.5, 'Cômodo muito pequeno').max(30, 'Cômodo muito grande'),
+  })
+  .nullable();
 
 const ROOM_SELECT = `
-  SELECT r.id, r.name,
+  SELECT r.id, r.name, r.plan_x, r.plan_y, r.plan_w, r.plan_d,
     (SELECT COUNT(*) FROM items i WHERE i.origin_room = r.name COLLATE NOCASE OR i.dest_room = r.name COLLATE NOCASE) AS item_count
   FROM rooms r`;
 
-function getRoom(db: Db, id: number): { id: number; name: string; item_count: number } {
-  const room = db.prepare(`${ROOM_SELECT} WHERE r.id = ?`).get(id) as { id: number; name: string; item_count: number } | undefined;
+type RoomRow = { id: number; name: string; item_count: number };
+
+function getRoom(db: Db, id: number): RoomRow {
+  const room = db.prepare(`${ROOM_SELECT} WHERE r.id = ?`).get(id) as RoomRow | undefined;
   if (!room) throw new HttpError(404, 'Cômodo não encontrado');
   return room;
 }
@@ -113,6 +123,28 @@ export function roomsRouter(db: Db): Router {
       db.exec('ROLLBACK');
       throw e;
     }
+    res.json(getRoom(db, id));
+  });
+
+  /** Posição e tamanho do cômodo na planta (metros); null tira da planta. */
+  router.put('/:id/plan', (req, res) => {
+    const id = parseId(req.params.id);
+    getRoom(db, id);
+    const plan = roomPlanSchema.parse(req.body ?? null);
+    db.prepare('UPDATE rooms SET plan_x = ?, plan_y = ?, plan_w = ?, plan_d = ? WHERE id = ?').run(
+      plan?.x ?? null,
+      plan?.y ?? null,
+      plan?.w ?? null,
+      plan?.d ?? null,
+      id,
+    );
+    res.json(getRoom(db, id));
+  });
+
+  router.delete('/:id/plan', (req, res) => {
+    const id = parseId(req.params.id);
+    getRoom(db, id);
+    db.prepare('UPDATE rooms SET plan_x = NULL, plan_y = NULL, plan_w = NULL, plan_d = NULL WHERE id = ?').run(id);
     res.json(getRoom(db, id));
   });
 

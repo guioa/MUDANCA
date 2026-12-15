@@ -153,3 +153,38 @@ describe('cômodos', () => {
     expect(rooms.map((r: { name: string }) => r.name)).not.toContain('Quarto das crianças');
   });
 });
+
+describe('planta', () => {
+  it('salva e tira o cômodo da planta', async () => {
+    const { body: room } = await request(app).post('/api/rooms').send({ name: 'Varanda' });
+    expect(room.plan_w).toBeNull();
+    const placed = await request(app).put(`/api/rooms/${room.id}/plan`).send({ x: 1, y: 2, w: 3.5, d: 2.4 });
+    expect(placed.body).toMatchObject({ plan_x: 1, plan_y: 2, plan_w: 3.5, plan_d: 2.4 });
+    expect((await request(app).put(`/api/rooms/${room.id}/plan`).send({ x: 0, y: 0, w: 0.1, d: 3 })).status).toBe(400);
+    const removed = await request(app).delete(`/api/rooms/${room.id}/plan`);
+    expect(removed.body.plan_x).toBeNull();
+  });
+
+  it('guarda medidas, posição e rotação do móvel', async () => {
+    const { body: item } = await request(app).post('/api/items').send({ name: 'Cama', destination: 'mudanca' });
+    const res = await request(app)
+      .patch(`/api/items/${item.id}`)
+      .send({ width_cm: 160, depth_cm: 200, height_cm: 50, plan_x: 2.5, plan_y: 1.75, plan_rot: 90 });
+    expect(res.body).toMatchObject({ width_cm: 160, depth_cm: 200, height_cm: 50, plan_x: 2.5, plan_y: 1.75, plan_rot: 90 });
+    expect((await request(app).patch(`/api/items/${item.id}`).send({ plan_rot: 45 })).status).toBe(400);
+  });
+});
+
+describe('migração', () => {
+  it('adiciona as colunas novas em um banco antigo sem perder dados', async () => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const { migrate } = await import('../src/db.js');
+    const old = new DatabaseSync(':memory:');
+    old.exec("CREATE TABLE rooms (id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO items (name) VALUES ('Sofá');");
+    migrate(old);
+    migrate(old); // idempotente
+    const row = old.prepare('SELECT name, width_cm, plan_rot FROM items').get();
+    expect(row).toEqual({ name: 'Sofá', width_cm: null, plan_rot: null });
+    old.close();
+  });
+});

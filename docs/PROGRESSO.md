@@ -14,6 +14,10 @@
 - Etiquetas QR (`/caixas/etiquetas`, QR → `/caixa/:id` no endereço do Tailscale, `server/src/network.ts`), anúncio para compartilhar (`ShareAd.tsx`), PWA (manifest + ícones de `scripts/gerar-icones.mjs`), início automático (`scripts/instalar-inicio-automatico.ps1`, instalado na pasta Inicializar em 14/12/2026).
 - HTTPS ativo: https://desktop-sb299u8.tail9da7e8.ts.net via `tailscale serve --bg 3000`; `.env` (fora do git) tem PUBLIC_URL para os QR. Compartilhar com fotos funciona nesse endereço.
 
+- Tela de cômodos (`/comodos`): criar, renomear (atualiza itens e caixas) e excluir.
+- Planta 3D (`/planta`, 14/12/2026): editor 2D em SVG (`web/src/plan/PlanEditor.tsx`) para desenhar cômodos em metros e arrastar móveis (toque, pinça, encaixe de 10 cm, girar 90°); vista 3D com three.js / @react-three/fiber / drei (`web/src/plan/Plan3D.tsx`, carregada só quando aberta). Medidas do móvel (cm) no formulário do item. Banco: colunas `plan_*` em rooms e `width_cm/depth_cm/height_cm/plan_x/plan_y/plan_rot` em items, criadas por migração automática (`migrate` em `server/src/db.ts`). Rotas `PUT`/`DELETE /api/rooms/:id/plan`. Testes: 23 no server + 9 de geometria no web.
+- Decisão: plugins de planta 3D do catálogo (Simple House Planner, WalkMyPlan) não foram usados — rodam nos sites deles e não ligam aos itens.
+
 ## Próximos passos possíveis
 - Decisão (14/12/2026): usuário não vai usar a API do Mercado Livre; os atalhos Enjoei/ML bastam. O código da API continua, inativo sem `.env`.
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).
@@ -22,3 +26,5 @@
 ## Notas
 - `launch.json` tem `mudanca-teste` (DATA_DIR no scratchpad) para testar sem mexer nos dados reais.
 - API usa `API_PORT` (padrão 3000), não `PORT`.
+
+> Compactação de contexto (auto) em 14/12/2026, 20:58:08.

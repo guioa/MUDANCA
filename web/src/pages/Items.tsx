@@ -4,7 +4,7 @@ import { api, type Destination } from '../api';
 import { ItemList } from '../components/ItemList';
 import { EmptyState, ErrorBox, PageHeader, Segmented, StatCard, useLoad } from '../components/ui';
 import { MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL, money } from '../format';
-import { CheckCircle2, Clock, DoorOpen, Package, Tag, Wallet } from 'lucide-react';
+import { CheckCircle2, Clock, DoorOpen, Map as MapIcon, Package, Tag, Wallet } from 'lucide-react';
 
 const TITLES: Record<Destination, { title: string; subtitle: string }> = {
   mudanca: { title: 'Mudança', subtitle: 'Itens que vão para a casa nova.' },
@@ -56,6 +56,11 @@ export function Items({ destination }: { destination: Destination }) {
         subtitle={subtitle}
         actions={
           <>
+            {destination === 'mudanca' && (
+              <Link to="/planta" className="btn-outline">
+                <MapIcon size={15} /> Planta 3D
+              </Link>
+            )}
             {destination === 'mudanca' && (
               <Link to="/comodos" className="btn-outline">
                 <DoorOpen size={15} /> Cômodos

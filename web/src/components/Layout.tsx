@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Archive, DoorOpen, HelpCircle, Home, Package, Plus, Tag, Truck } from 'lucide-react';
+import { Archive, DoorOpen, HelpCircle, Home, Map as MapIcon, Package, Plus, Tag, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 const NAV: { to: string; label: string; short: string; icon: LucideIcon }[] = [
@@ -9,6 +9,7 @@ const NAV: { to: string; label: string; short: string; icon: LucideIcon }[] = [
   { to: '/vendas', label: 'Vendas', short: 'Vendas', icon: Tag },
   { to: '/decidir', label: 'A decidir', short: 'Decidir', icon: HelpCircle },
   { to: '/comodos', label: 'Cômodos', short: 'Cômodos', icon: DoorOpen },
+  { to: '/planta', label: 'Planta 3D', short: 'Planta', icon: MapIcon },
 ];
 
 export function Logo() {

@@ -29,6 +29,12 @@ export interface Item {
   sold_at: string | null;
   created_at: string;
   updated_at: string;
+  width_cm: number | null;
+  depth_cm: number | null;
+  height_cm: number | null;
+  plan_x: number | null;
+  plan_y: number | null;
+  plan_rot: number | null;
   cover_thumb: string | null;
   photo_count: number;
   photos?: Photo[];
@@ -48,6 +54,10 @@ export interface Room {
   id: number;
   name: string;
   item_count: number;
+  plan_x: number | null;
+  plan_y: number | null;
+  plan_w: number | null;
+  plan_d: number | null;
 }
 
 export interface Summary {
@@ -125,6 +135,8 @@ export const api = {
   rooms: () => call<Room[]>('/api/rooms'),
   createRoom: (name: string) => call<Room>('/api/rooms', json('POST', { name })),
   updateRoom: (id: number, name: string) => call<Room>(`/api/rooms/${id}`, json('PATCH', { name })),
+  setRoomPlan: (id: number, plan: { x: number; y: number; w: number; d: number }) => call<Room>(`/api/rooms/${id}/plan`, json('PUT', plan)),
+  removeRoomFromPlan: (id: number) => call<Room>(`/api/rooms/${id}/plan`, { method: 'DELETE' }),
   deleteRoom: (id: number) => call<void>(`/api/rooms/${id}`, { method: 'DELETE' }),
   summary: () => call<Summary>('/api/summary'),
   priceSuggestion: (q: string) => call<PriceSuggestionResult>(`/api/price-suggestion?q=${encodeURIComponent(q)}`),

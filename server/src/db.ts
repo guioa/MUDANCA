@@ -63,10 +63,38 @@ CREATE INDEX IF NOT EXISTS idx_photos_item ON photos(item_id, position);
 
 const DEFAULT_ROOMS = ['Sala', 'Cozinha', 'Quarto', 'Banheiro', 'Escritório', 'Área de serviço', 'Garagem'];
 
+/** Colunas adicionadas depois da primeira versão (migração aditiva, preserva os dados). */
+const ADDED_COLUMNS: Record<string, [string, string][]> = {
+  rooms: [
+    ['plan_x', 'REAL'],
+    ['plan_y', 'REAL'],
+    ['plan_w', 'REAL'],
+    ['plan_d', 'REAL'],
+  ],
+  items: [
+    ['width_cm', 'INTEGER'],
+    ['depth_cm', 'INTEGER'],
+    ['height_cm', 'INTEGER'],
+    ['plan_x', 'REAL'],
+    ['plan_y', 'REAL'],
+    ['plan_rot', 'INTEGER'],
+  ],
+};
+
+export function migrate(db: Db): void {
+  for (const [table, columns] of Object.entries(ADDED_COLUMNS)) {
+    const existing = new Set((db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name));
+    for (const [name, type] of columns) {
+      if (!existing.has(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+    }
+  }
+}
+
 export function openDb(dataDir: string): Db {
   fs.mkdirSync(dataDir, { recursive: true });
   const db = new DatabaseSync(path.join(dataDir, 'banco.sqlite'));
   db.exec(SCHEMA);
+  migrate(db);
   const { n } = db.prepare('SELECT COUNT(*) AS n FROM rooms').get() as { n: number };
   if (n === 0) {
     const insert = db.prepare('INSERT INTO rooms (name) VALUES (?)');

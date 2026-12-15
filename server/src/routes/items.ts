@@ -23,6 +23,13 @@ const itemFields = z.object({
   price_sold: cents,
   buyer_name: optText,
   buyer_contact: optText,
+  // planta: medidas do móvel (cm) e posição (metros, centro) / rotação
+  width_cm: z.number().int().min(1).max(1000).nullish(),
+  depth_cm: z.number().int().min(1).max(1000).nullish(),
+  height_cm: z.number().int().min(1).max(1000).nullish(),
+  plan_x: z.number().min(-100).max(200).nullish(),
+  plan_y: z.number().min(-100).max(200).nullish(),
+  plan_rot: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).nullish(),
 });
 const createSchema = itemFields;
 const updateSchema = itemFields.partial();

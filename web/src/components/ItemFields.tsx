@@ -128,6 +128,31 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
               </button>
             </div>
           </div>
+          <div className="sm:col-span-2">
+            <span className="label">Medidas do móvel (cm) — para a planta 3D</span>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ['width_cm', 'Largura'],
+                  ['depth_cm', 'Profund.'],
+                  ['height_cm', 'Altura'],
+                ] as const
+              ).map(([key, ph]) => (
+                <input
+                  key={key}
+                  inputMode="numeric"
+                  className="field bg-white"
+                  placeholder={ph}
+                  aria-label={`${ph} em centímetros`}
+                  value={draft[key] ?? ''}
+                  onChange={(e) => {
+                    const n = parseInt(e.target.value.replace(/\D/g, ''), 10);
+                    set({ [key]: Number.isFinite(n) && n > 0 ? Math.min(n, 1000) : null });
+                  }}
+                />
+              ))}
+            </div>
+          </div>
           {isFull && (
             <div className="sm:col-span-2">
               <span className="label">Status da mudança</span>
