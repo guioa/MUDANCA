@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, Ruler } from 'lucide-react';
 import { api, type Box, type Destination, type ItemInput, type Room } from '../api';
 import { MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL, centsToInput, parseMoney } from '../format';
 import { Segmented } from './ui';
 import { PriceSuggestion } from './PriceSuggestion';
+import { parseMeasure, toCm } from '../measure';
 
 export type Draft = ItemInput & { priceAskedText?: string; priceSoldText?: string };
 
@@ -129,7 +130,10 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
             </div>
           </div>
           <div className="sm:col-span-2">
-            <span className="label">Medidas do móvel (cm) — para a planta 3D</span>
+            <div className="flex items-end justify-between gap-2">
+              <span className="label">Medidas do móvel (cm) — para a planta 3D</span>
+              <PasteMeasureButton onMeasure={(cm) => set({ [nextEmptySize(draft)]: cm })} />
+            </div>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
@@ -145,13 +149,22 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
                   placeholder={ph}
                   aria-label={`${ph} em centímetros`}
                   value={draft[key] ?? ''}
+                  onPaste={(e) => {
+                    const meters = parseMeasure(e.clipboardData.getData('text'), 'cm');
+                    if (meters === null) return;
+                    e.preventDefault();
+                    set({ [key]: clampCm(toCm(meters)) });
+                  }}
                   onChange={(e) => {
                     const n = parseInt(e.target.value.replace(/\D/g, ''), 10);
-                    set({ [key]: Number.isFinite(n) && n > 0 ? Math.min(n, 1000) : null });
+                    set({ [key]: Number.isFinite(n) && n > 0 ? clampCm(n) : null });
                   }}
                 />
               ))}
             </div>
+            <p className="mt-1.5 text-xs text-muted">
+              No iPhone: meça no app Medidas, toque na medida e em Copiar, e cole aqui (aceita m, cm e polegadas).
+            </p>
           </div>
           {isFull && (
             <div className="sm:col-span-2">
@@ -238,5 +251,43 @@ export function ItemFields({ draft, onChange, rooms, boxes, onRoomsChanged, onBo
         </div>
       )}
     </div>
+  );
+}
+
+const SIZE_KEYS = ['width_cm', 'depth_cm', 'height_cm'] as const;
+const MAX_CM = 1000;
+const clampCm = (cm: number): number => Math.max(1, Math.min(cm, MAX_CM));
+
+/** Próximo campo de medida vazio (largura → profundidade → altura); se todos têm valor, a largura. */
+function nextEmptySize(draft: Draft): (typeof SIZE_KEYS)[number] {
+  return SIZE_KEYS.find((k) => !draft[k]) ?? SIZE_KEYS[0];
+}
+
+/** Lê a medida copiada no app Medidas e manda em centímetros. */
+function PasteMeasureButton({ onMeasure }: { onMeasure: (cm: number) => void }) {
+  const [hint, setHint] = useState<string>();
+  if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) return null;
+
+  const handleClick = async () => {
+    try {
+      const meters = parseMeasure(await navigator.clipboard.readText(), 'cm');
+      if (meters === null) {
+        setHint('Nada de medida copiado');
+        return;
+      }
+      setHint(undefined);
+      onMeasure(clampCm(toCm(meters)));
+    } catch {
+      setHint('Sem acesso à área de transferência');
+    }
+  };
+
+  return (
+    <span className="mb-1.5 flex items-center gap-2">
+      {hint && <span className="text-xs text-muted">{hint}</span>}
+      <button type="button" onClick={handleClick} className="btn-outline px-2.5 py-1 text-xs">
+        <Ruler size={14} /> Colar medida
+      </button>
+    </span>
   );
 }

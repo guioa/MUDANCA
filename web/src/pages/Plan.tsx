@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Box as BoxIcon, DoorOpen, MapPin, RotateCw, Sofa, X } from 'lucide-react';
+import { parseMeasure } from '../measure';
 import { api, type Item, type Room } from '../api';
 import { ErrorBox, PageHeader, Segmented, Thumb, useLoad } from '../components/ui';
 import {
@@ -247,6 +248,14 @@ function NumberField({ label, value, suffix, step, onCommit }: { label: string; 
           step={step}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onPaste={(e) => {
+            const meters = parseMeasure(e.clipboardData.getData('text'), 'm');
+            if (meters === null) return;
+            e.preventDefault();
+            const rounded = Math.round(meters * 100) / 100;
+            setText(String(rounded).replace('.', ','));
+            onCommit(rounded);
+          }}
           onBlur={commit}
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
           className="field py-2 pr-9"
