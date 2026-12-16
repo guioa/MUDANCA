@@ -24,6 +24,8 @@
   - Selecionar vários itens nas listas (`BulkBar.tsx`): status, caixa, cômodo, mover de aba, excluir. Rotas `POST /api/items/bulk` (tudo ou nada) e `/api/items/bulk-delete`.
   - Backup automático diário do banco em `data/backups` (guarda 7; `server/src/backup.ts`), lista e download em Ajustes (`/api/backups`).
 
+- Remodelação com animações (15/12/2026): biblioteca `motion` (`motion/react`), tokens em `web/src/motion/tokens.ts`, peças prontas em `web/src/motion/Motion.tsx` (AnimatedOutlet, Reveal, CountUp, ProgressBar, Notice). Troca de tela suave, pílula do menu e das abas deslizando, cartões e listas entrando em sequência, contagem e barra animadas, avisos e barra de seleção deslizando, caixas abrindo animadas, foto em tela cheia (Esc fecha), esqueleto de carregamento. `MotionConfig reducedMotion="user"` + CSS respeitam "Reduzir movimento". Skills em `.claude/skills/` (frontend-design-direction, motion-*, design-system).
+
 ## Próximos passos possíveis
 - Decisão (14/12/2026): usuário não vai usar a API do Mercado Livre; os atalhos Enjoei/ML bastam. O código da API continua, inativo sem `.env`.
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).
@@ -34,3 +36,7 @@
 - API usa `API_PORT` (padrão 3000), não `PORT`.
 
 > Compactação de contexto (auto) em 14/12/2026, 20:58:08.
+
+> Compactação de contexto (auto) em 14/12/2026, 23:01:35.
+
+> Compactação de contexto (auto) em 15/12/2026, 21:34:50.

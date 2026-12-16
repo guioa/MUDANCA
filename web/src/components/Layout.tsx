@@ -1,4 +1,7 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { AnimatedOutlet } from '../motion/Motion';
+import { springs } from '../motion/tokens';
 import { Archive, DoorOpen, HelpCircle, Home, Map as MapIcon, Package, Plus, Settings as SettingsIcon, Tag, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -40,13 +43,19 @@ export function Layout() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
-                  isActive ? 'bg-accent text-on-accent' : 'text-neutral-600 hover:bg-soft hover:text-neutral-900'
+                `relative flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
+                  isActive ? 'text-on-accent' : 'text-neutral-600 hover:bg-soft hover:text-neutral-900'
                 }`
               }
             >
-              <Icon size={18} />
-              {label}
+              {({ isActive }) => (
+                <>
+                  {/* pílula que desliza até o item ativo */}
+                  {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-accent" transition={springs.snappy} />}
+                  <Icon size={18} className="relative" />
+                  <span className="relative">{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -66,7 +75,7 @@ export function Layout() {
             <SettingsIcon size={19} />
           </Link>
         </div>
-        <Outlet />
+        <AnimatedOutlet />
       </main>
 
       {/* Barra inferior (celular) */}
@@ -96,11 +105,16 @@ function BottomLink({ to, short, icon: Icon }: { to: string; short: string; icon
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `flex w-14 flex-col items-center gap-0.5 rounded-full py-1 text-[10px] font-medium ${isActive ? 'text-on-accent' : 'text-on-accent/55'}`
+        `relative flex w-14 flex-col items-center gap-0.5 rounded-full py-1 text-[10px] font-medium transition-colors ${isActive ? 'text-on-accent' : 'text-on-accent/55'}`
       }
     >
-      <Icon size={20} />
-      {short}
+      {({ isActive }) => (
+        <>
+          {isActive && <motion.span layoutId="bottom-pill" className="absolute inset-0 rounded-full bg-on-accent/15" transition={springs.snappy} />}
+          <Icon size={20} className="relative" />
+          <span className="relative">{short}</span>
+        </>
+      )}
     </NavLink>
   );
 }

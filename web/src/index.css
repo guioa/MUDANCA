@@ -91,6 +91,34 @@ body {
   @apply inline-flex items-center rounded-full bg-soft px-3 py-1 text-xs font-medium whitespace-nowrap text-neutral-600;
 }
 
+/* foco visível só no teclado, na cor de destaque */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* esqueleto de carregamento com brilho passando (parado se o aparelho pede menos movimento) */
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, var(--color-soft) 0%, var(--color-line) 50%, var(--color-soft) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shine {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* cartões clicáveis sobem um pouco e ganham sombra */
+@utility card-hover {
+  @apply transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(0,0,0,0.05),0_14px_32px_rgba(0,0,0,0.08)] active:translate-y-0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
 @media print {
   @page {
     margin: 10mm;

@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Check, ChevronRight } from 'lucide-react';
+import { motion } from 'motion/react';
+import { motionTokens, springs, staggerDelay } from '../motion/tokens';
 import type { Item } from '../api';
 import { DESTINATION_LABEL, MOVE_STATUS_LABEL, SALE_STATUS_LABEL, money, shortDate } from '../format';
 import { Pill, Thumb } from './ui';
@@ -73,11 +75,14 @@ export function ItemList({ items, selection }: Props) {
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => {
+          {items.map((item, index) => {
             const status = statusOf(item);
             return (
-              <tr
+              <motion.tr
                 key={item.id}
+                initial={{ opacity: 0, y: motionTokens.distance.sm }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...springs.snappy, delay: staggerDelay(index) }}
                 className={`group border-t border-line transition hover:bg-soft/70 ${selection ? 'cursor-pointer' : ''} ${selection?.ids.has(item.id) ? 'bg-soft' : ''}`}
                 onClick={selection ? () => selection.onToggle(item.id) : undefined}
               >
@@ -121,14 +126,14 @@ export function ItemList({ items, selection }: Props) {
                     <ChevronRight size={16} />
                   </Link>
                 </td>
-              </tr>
+              </motion.tr>
             );
           })}
         </tbody>
       </table>
 
       <ul className="flex flex-col gap-2 md:hidden">
-        {items.map((item) => {
+        {items.map((item, index) => {
           const status = statusOf(item);
           const isChecked = !!selection?.ids.has(item.id);
           const body = (
@@ -145,22 +150,27 @@ export function ItemList({ items, selection }: Props) {
             </>
           );
           return (
-            <li key={item.id}>
+            <motion.li
+              key={item.id}
+              initial={{ opacity: 0, y: motionTokens.distance.md }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springs.snappy, delay: staggerDelay(index) }}
+            >
               {selection ? (
                 <button
                   type="button"
                   aria-pressed={isChecked}
                   onClick={() => selection.onToggle(item.id)}
-                  className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ring-2 transition ${isChecked ? 'bg-soft ring-accent' : 'bg-surface ring-transparent'}`}
+                  className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ring-2 transition active:scale-[0.98] ${isChecked ? 'bg-soft ring-accent' : 'bg-surface ring-transparent'}`}
                 >
                   {body}
                 </button>
               ) : (
-                <Link to={`/item/${item.id}`} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 active:bg-soft">
+                <Link to={`/item/${item.id}`} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 transition active:scale-[0.98] active:bg-soft">
                   {body}
                 </Link>
               )}
-            </li>
+            </motion.li>
           );
         })}
       </ul>

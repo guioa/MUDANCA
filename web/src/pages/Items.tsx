@@ -3,7 +3,9 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Download, PackageOpen, Plus, Search } from 'lucide-react';
 import { api, type Destination } from '../api';
 import { ItemList } from '../components/ItemList';
-import { EmptyState, ErrorBox, PageHeader, Segmented, StatCard, useLoad } from '../components/ui';
+import { EmptyState, ErrorBox, PageHeader, Segmented, SkeletonList, StatCard, useLoad } from '../components/ui';
+import { AnimatePresence } from 'motion/react';
+import { Notice, Reveal } from '../motion/Motion';
 import { MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL, money } from '../format';
 import { CheckCircle2, CheckSquare, Clock, DoorOpen, Map as MapIcon, Package, Tag, Wallet } from 'lucide-react';
 import { BulkBar } from '../components/BulkBar';
@@ -123,10 +125,18 @@ export function Items({ destination }: { destination: Destination }) {
 
       {destination === 'venda' && summary && (
         <section className="-mx-4 mb-5 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-          <StatCard icon={Wallet} isHighlighted value={money(summary.sale.sold_cents)} label="Total vendido" />
-          <StatCard icon={Tag} value={money(summary.sale.expected_cents)} label="Total previsto" />
-          <StatCard icon={Clock} value={money(summary.sale.reserved_cents)} label="Reservado" />
-          <StatCard icon={CheckCircle2} value={money(summary.sale.remaining_cents)} label="Falta vender" />
+          <Reveal index={0} className="flex min-w-[132px] flex-1">
+            <StatCard icon={Wallet} isHighlighted value={money(summary.sale.sold_cents)} label="Total vendido" />
+          </Reveal>
+          <Reveal index={1} className="flex min-w-[132px] flex-1">
+            <StatCard icon={Tag} value={money(summary.sale.expected_cents)} label="Total previsto" />
+          </Reveal>
+          <Reveal index={2} className="flex min-w-[132px] flex-1">
+            <StatCard icon={Clock} value={money(summary.sale.reserved_cents)} label="Reservado" />
+          </Reveal>
+          <Reveal index={3} className="flex min-w-[132px] flex-1">
+            <StatCard icon={CheckCircle2} value={money(summary.sale.remaining_cents)} label="Falta vender" />
+          </Reveal>
         </section>
       )}
 
@@ -157,11 +167,8 @@ export function Items({ destination }: { destination: Destination }) {
           </div>
         </div>
         <ErrorBox message={error} />
-        {notice && (
-          <p role="status" className="mb-3 rounded-2xl bg-soft px-4 py-2.5 text-sm font-medium">
-            ✓ {notice}
-          </p>
-        )}
+        <Notice message={notice} />
+        {!items && !error && <SkeletonList />}
         {items && items.length === 0 ? (
           <EmptyState
             icon={PackageOpen}
@@ -174,7 +181,9 @@ export function Items({ destination }: { destination: Destination }) {
           )
         )}
       </section>
-      {isSelecting && <BulkBar destination={destination} ids={[...selectedIds]} onDone={handleBulkDone} onCancel={stopSelecting} />}
+      <AnimatePresence>
+        {isSelecting && <BulkBar key="bulk" destination={destination} ids={[...selectedIds]} onDone={handleBulkDone} onCancel={stopSelecting} />}
+      </AnimatePresence>
       {isSelecting && <div className="h-28" aria-hidden />}
     </div>
   );

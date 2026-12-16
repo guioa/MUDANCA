@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { motionTokens, springs } from '../motion/tokens';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Star, Trash2, X } from 'lucide-react';
 import { api, photoUrl, type Item } from '../api';
@@ -159,14 +161,52 @@ export function ItemPage() {
         </section>
       </div>
 
-      {isZoomed && current && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setIsZoomed(false)}>
-          <button type="button" aria-label="Fechar" className="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-white/15 text-white">
-            <X size={20} />
-          </button>
-          <img src={photoUrl(current.file)} alt={item.name} className="max-h-full max-w-full rounded-2xl object-contain" />
-        </div>
-      )}
+      <AnimatePresence>
+        {isZoomed && current && <PhotoViewer src={photoUrl(current.file)} alt={item.name} onClose={() => setIsZoomed(false)} />}
+      </AnimatePresence>
     </div>
+  );
+}
+
+/** Foto em tela cheia: abre crescendo, fecha com toque, botão ou Esc; trava a rolagem da página. */
+function PhotoViewer({ src, alt, onClose }: { src: string | undefined; alt: string; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Foto de ${alt}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+      onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: motionTokens.duration.fast } }}
+      transition={{ duration: motionTokens.duration.fast }}
+    >
+      <button ref={closeRef} type="button" onClick={onClose} aria-label="Fechar" className="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-white/15 text-white">
+        <X size={20} />
+      </button>
+      <motion.img
+        src={src}
+        alt={alt}
+        className="max-h-full max-w-full rounded-2xl object-contain"
+        initial={{ scale: motionTokens.scale.press, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: motionTokens.scale.press, opacity: 0 }}
+        transition={springs.snappy}
+      />
+    </motion.div>
   );
 }

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Trash2, X } from 'lucide-react';
+import { motion } from 'motion/react';
+import { motionTokens, springs } from '../motion/tokens';
 import { api, type BulkPatch, type Destination } from '../api';
 import { DESTINATION_LABEL, MOVE_STATUSES, MOVE_STATUS_LABEL, SALE_STATUSES, SALE_STATUS_LABEL } from '../format';
 import { useLoad } from './ui';
@@ -70,7 +72,12 @@ export function BulkBar({ destination, ids, onDone, onCancel }: Props) {
   const isEmpty = count === 0 || isBusy;
 
   return (
-    <div className="no-print fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 md:bottom-6 md:left-[calc(50%+7.5rem)] md:w-max md:max-w-[calc(100vw-20rem)] md:-translate-x-1/2">
+    <motion.div
+      initial={{ opacity: 0, y: motionTokens.distance.xl }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: motionTokens.distance.xl }}
+      transition={springs.snappy}
+      className="no-print fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 md:bottom-6 md:left-[calc(50%+7.5rem)] md:w-max md:max-w-[calc(100vw-20rem)] md:-translate-x-1/2">
       {error && <p className="mb-2 rounded-2xl bg-red-600 px-4 py-2 text-sm text-white shadow-lg">{error}</p>}
       <div className="flex flex-wrap items-center gap-2 rounded-3xl bg-accent p-2 pl-4 text-on-accent shadow-2xl md:flex-nowrap md:rounded-full">
         <span className="order-1 flex-1 text-sm font-semibold whitespace-nowrap md:flex-none">{count ? `${count} selecionado${count === 1 ? '' : 's'}` : 'Toque nos itens'}</span>
@@ -123,6 +130,6 @@ export function BulkBar({ destination, ids, onDone, onCancel }: Props) {
           <X size={17} />
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }

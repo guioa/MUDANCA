@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import { motionTokens, springs, staggerDelay } from '../motion/tokens';
 import { Package, Pencil, Plus, Printer, QrCode, Trash2 } from 'lucide-react';
 import { api, type Box, type MoveStatus } from '../api';
 import { ItemList } from '../components/ItemList';
@@ -64,10 +66,16 @@ export function Boxes() {
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {boxes?.map((box) => {
+        {boxes?.map((box, index) => {
           const isOpen = openId === box.id;
           return (
-            <article key={box.id} className={`card flex flex-col gap-4 p-5 transition ${isOpen ? 'ring-2 ring-accent' : ''}`}>
+            <motion.article
+              key={box.id}
+              initial={{ opacity: 0, y: motionTokens.distance.md }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...springs.snappy, delay: staggerDelay(index) }}
+              className={`card flex flex-col gap-4 p-5 transition-shadow ${isOpen ? 'ring-2 ring-accent' : ''}`}
+            >
               <header className="flex items-start justify-between gap-3">
                 <button type="button" className="flex items-center gap-3 text-left" onClick={() => setOpenId(isOpen ? undefined : box.id)}>
                   <span className="grid size-12 place-items-center rounded-2xl bg-accent text-lg font-bold text-on-accent">{box.number}</span>
@@ -106,16 +114,25 @@ export function Boxes() {
                   </option>
                 ))}
               </select>
-              {isOpen && (
-                <div className="-mx-2">
-                  {contents?.length ? (
-                    <ItemList items={contents} />
-                  ) : (
-                    <p className="px-2 text-sm text-muted">Nenhum item. Ao cadastrar um item de mudança, escolha esta caixa.</p>
-                  )}
-                </div>
-              )}
-            </article>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    key="conteudo"
+                    className="-mx-2 overflow-hidden"
+                    initial={{ opacity: 0, y: -motionTokens.distance.sm }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -motionTokens.distance.sm, transition: { duration: motionTokens.duration.fast } }}
+                    transition={springs.snappy}
+                  >
+                    {contents?.length ? (
+                      <ItemList items={contents} />
+                    ) : (
+                      <p className="px-2 text-sm text-muted">Nenhum item. Ao cadastrar um item de mudança, escolha esta caixa.</p>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.article>
           );
         })}
       </div>

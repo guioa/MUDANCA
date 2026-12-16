@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { springs } from '../motion/tokens';
 import { ImageOff } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { photoUrl } from '../api';
@@ -39,7 +41,7 @@ export function StatCard({ icon: Icon, value, label, isHighlighted, onClick }: S
     <button
       type="button"
       onClick={onClick}
-      className="card flex min-w-[132px] flex-1 flex-col items-center gap-2 px-3 py-5 text-center transition hover:-translate-y-0.5"
+      className="card card-hover flex w-full min-w-[132px] flex-1 flex-col items-center gap-2 px-3 py-5 text-center"
     >
       <span
         className={`grid size-10 place-items-center rounded-full ${isHighlighted ? 'bg-accent text-on-accent' : 'bg-soft text-neutral-700'}`}
@@ -90,6 +92,7 @@ export function Segmented<T extends string>({
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
+  const pillId = useId();
   return (
     <div className="flex gap-1 overflow-x-auto rounded-full bg-soft p-1">
       {options.map((o) => (
@@ -97,11 +100,13 @@ export function Segmented<T extends string>({
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition ${
-            value === o.value ? 'bg-accent text-on-accent' : 'text-neutral-600 hover:text-neutral-900'
+          aria-pressed={value === o.value}
+          className={`relative rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+            value === o.value ? 'text-on-accent' : 'text-neutral-600 hover:text-neutral-900'
           }`}
         >
-          {o.label}
+          {value === o.value && <motion.span layoutId={pillId} className="absolute inset-0 rounded-full bg-accent" transition={springs.snappy} />}
+          <span className="relative">{o.label}</span>
         </button>
       ))}
     </div>
@@ -124,4 +129,21 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIc
 export function ErrorBox({ message }: { message?: string }) {
   if (!message) return null;
   return <div className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{message}</div>;
+}
+
+/** Linhas cinzas pulsando enquanto a lista carrega (mantém o lugar e evita pulo de layout). */
+export function SkeletonList({ rows = 4 }: { rows?: number }) {
+  return (
+    <ul className="flex flex-col gap-2" aria-busy="true" aria-label="Carregando">
+      {Array.from({ length: rows }, (_, i) => (
+        <li key={i} className="flex items-center gap-3 rounded-2xl p-2.5">
+          <span className="skeleton size-12 shrink-0 rounded-2xl" />
+          <span className="flex flex-1 flex-col gap-2">
+            <span className="skeleton h-3.5 w-2/5 rounded-full" />
+            <span className="skeleton h-3 w-1/4 rounded-full" />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 }

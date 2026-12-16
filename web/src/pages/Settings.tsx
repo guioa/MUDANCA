@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import { springs } from '../motion/tokens';
 import { CalendarDays, Check, DatabaseBackup, Download, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { api, type BackupInfo } from '../api';
@@ -89,7 +91,11 @@ function AppearanceCard() {
                 className={`grid size-11 place-items-center rounded-full border border-line text-white transition ${isActive ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : 'hover:scale-105'}`}
                 style={{ background: a.swatch }}
               >
-                {isActive && <Check size={18} strokeWidth={3} />}
+                {isActive && (
+                  <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={springs.bouncy}>
+                    <Check size={18} strokeWidth={3} />
+                  </motion.span>
+                )}
               </span>
               {a.label}
             </button>

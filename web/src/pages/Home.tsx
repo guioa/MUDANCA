@@ -7,6 +7,7 @@ import { EmptyState, ErrorBox, Pill, StatCard, Thumb, useLoad } from '../compone
 import { SALE_STATUS_LABEL, money, shortDate } from '../format';
 import { useThemeColors } from '../theme';
 import { countdownLabel, daysUntil, formatMoveDate, packProgress } from '../progress';
+import { CountUp, ProgressBar, Reveal } from '../motion/Motion';
 import type { Summary } from '../api';
 
 export function Home() {
@@ -25,7 +26,11 @@ export function Home() {
     <div className="flex flex-col gap-5">
       <ErrorBox message={error} />
 
-      {settings && <MoveCountdown moveDate={settings.move_date} summary={summary} />}
+      {settings && (
+        <Reveal>
+          <MoveCountdown moveDate={settings.move_date} summary={summary} />
+        </Reveal>
+      )}
 
       {/* Quick stats */}
       <section className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
@@ -34,22 +39,34 @@ export function Home() {
           <p className="mt-1 text-sm text-muted">Tudo o que vai para a casa nova e o que está à venda.</p>
         </div>
         <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 lg:flex-1">
-          <StatCard icon={Truck} value={summary?.move.total ?? '–'} label="Itens para a mudança" onClick={() => navigate('/mudanca')} />
-          <StatCard icon={Package} value={summary?.move.boxes ?? '–'} label="Caixas" onClick={() => navigate('/caixas')} />
-          <StatCard
+          <Reveal index={0} className="flex min-w-[132px] flex-1">
+            <StatCard icon={Truck} value={summary?.move.total ?? '–'} label="Itens para a mudança" onClick={() => navigate('/mudanca')} />
+          </Reveal>
+          <Reveal index={1} className="flex min-w-[132px] flex-1">
+            <StatCard icon={Package} value={summary?.move.boxes ?? '–'} label="Caixas" onClick={() => navigate('/caixas')} />
+          </Reveal>
+          <Reveal index={2} className="flex min-w-[132px] flex-1">
+            <StatCard
             icon={Wallet}
             isHighlighted
             value={money(summary?.sale.sold_cents ?? 0)}
             label={`vendido de ${money(summary?.sale.expected_cents ?? 0)}`}
             onClick={() => navigate('/vendas')}
           />
-          <StatCard icon={Tag} value={summary?.sale.by_status.a_venda ?? 0} label="À venda" onClick={() => navigate('/vendas')} />
-          <StatCard icon={CheckCircle2} value={summary?.sale.by_status.vendido ?? 0} label="Vendidos" onClick={() => navigate('/vendas')} />
-          <StatCard icon={HelpCircle} value={summary?.undecided ?? '–'} label="A decidir" onClick={() => navigate('/decidir')} />
+          </Reveal>
+          <Reveal index={3} className="flex min-w-[132px] flex-1">
+            <StatCard icon={Tag} value={summary?.sale.by_status.a_venda ?? 0} label="À venda" onClick={() => navigate('/vendas')} />
+          </Reveal>
+          <Reveal index={4} className="flex min-w-[132px] flex-1">
+            <StatCard icon={CheckCircle2} value={summary?.sale.by_status.vendido ?? 0} label="Vendidos" onClick={() => navigate('/vendas')} />
+          </Reveal>
+          <Reveal index={5} className="flex min-w-[132px] flex-1">
+            <StatCard icon={HelpCircle} value={summary?.undecided ?? '–'} label="A decidir" onClick={() => navigate('/decidir')} />
+          </Reveal>
         </div>
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <Reveal as="section" index={3} className="grid gap-5 lg:grid-cols-[1fr_340px]">
         {/* Gráfico */}
         <div className="card p-5 md:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -104,10 +121,10 @@ export function Home() {
             <p className="py-8 text-center text-sm text-muted">Nada pendente: nenhum item reservado ou a decidir.</p>
           )}
         </div>
-      </section>
+      </Reveal>
 
       {/* Itens recentes */}
-      <section className="card p-4 md:p-6">
+      <Reveal as="section" index={5} className="card p-4 md:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="text-lg font-bold">Itens recentes</h2>
           <div className="flex gap-2">
@@ -121,7 +138,7 @@ export function Home() {
         ) : (
           <EmptyState icon={PackageOpen} title="Nenhum item cadastrado" action={<Link to="/novo" className="btn-dark">Cadastrar item</Link>} />
         )}
-      </section>
+      </Reveal>
     </div>
   );
 }
@@ -130,7 +147,7 @@ export function Home() {
 function MoveCountdown({ moveDate, summary }: { moveDate: string | null; summary: Summary | undefined }) {
   if (!moveDate) {
     return (
-      <Link to="/ajustes" className="card flex items-center gap-3 p-4 text-sm hover:bg-soft">
+      <Link to="/ajustes" className="card card-hover flex items-center gap-3 p-4 text-sm">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-soft">
           <CalendarDays size={18} />
         </span>
@@ -147,7 +164,9 @@ function MoveCountdown({ moveDate, summary }: { moveDate: string | null; summary
       <div className="flex items-center gap-4">
         <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-accent text-on-accent">
           <span className="text-center leading-none">
-            <span className="block text-2xl font-bold">{Math.abs(days)}</span>
+            <span className="block text-2xl font-bold tabular-nums">
+              <CountUp value={Math.abs(days)} />
+            </span>
             <span className="text-[10px] font-semibold uppercase">{Math.abs(days) === 1 ? 'dia' : 'dias'}</span>
           </span>
         </span>
@@ -158,21 +177,14 @@ function MoveCountdown({ moveDate, summary }: { moveDate: string | null; summary
       </div>
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
-          <span className="font-semibold">{progress.percent}% embalado</span>
+          <span className="font-semibold tabular-nums">
+            <CountUp value={progress.percent} />% embalado
+          </span>
           <span className="text-xs text-muted">
             {progress.packed} de {progress.total} itens · {progress.moved} já na casa nova
           </span>
         </div>
-        <div
-          className="h-3 overflow-hidden rounded-full bg-soft"
-          role="progressbar"
-          aria-valuenow={progress.percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Itens da mudança já embalados"
-        >
-          <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${progress.percent}%` }} />
-        </div>
+        <ProgressBar percent={progress.percent} label="Itens da mudança já embalados" />
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import './index.css';
 import { initTheme } from './theme';
 import { Layout } from './components/Layout';
@@ -19,6 +20,8 @@ initTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    {/* reducedMotion="user": se o aparelho pede menos movimento, as animações viram só fade */}
+    <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -37,5 +40,6 @@ createRoot(document.getElementById('root')!).render(
         </Route>
       </Routes>
     </BrowserRouter>
+    </MotionConfig>
   </StrictMode>,
 );
