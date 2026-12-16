@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { motionTokens, springs } from '../motion/tokens';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Star, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Star, Trash2 } from 'lucide-react';
 import { api, photoUrl, type Item } from '../api';
 import { ItemFields, draftToInput, initialDraft, type Draft } from '../components/ItemFields';
 import { PhotoCapture } from '../components/PhotoCapture';
 import { ShareAd } from '../components/ShareAd';
+import { PhotoGallery } from '../gallery/PhotoGallery';
+
+/** Arrasto mínimo (px) na foto do cartão para trocar de foto em vez de abrir a galeria. */
+const CARD_SWIPE_PX = 40;
 import { ErrorBox, Pill, useLoad } from '../components/ui';
 import { DESTINATION_LABEL, shortDate } from '../format';
 
@@ -25,6 +28,8 @@ export function ItemPage() {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [savedAt, setSavedAt] = useState<number>();
+  const swipeStartX = useRef<number | null>(null);
+  const didSwipe = useRef(false);
 
   useEffect(() => {
     if (loaded) {
@@ -73,6 +78,28 @@ export function ItemPage() {
 
   const step = (d: number) => setActive((a) => (a + d + photos.length) % photos.length);
 
+  // Deslizar a foto do cartão troca de foto; um toque simples abre a galeria.
+  const handleCardPointerDown = (e: PointerEvent) => {
+    swipeStartX.current = e.clientX;
+    didSwipe.current = false;
+  };
+  const handleCardPointerUp = (e: PointerEvent) => {
+    if (swipeStartX.current === null) return;
+    const dx = e.clientX - swipeStartX.current;
+    swipeStartX.current = null;
+    if (photos.length > 1 && Math.abs(dx) > CARD_SWIPE_PX) {
+      didSwipe.current = true;
+      step(dx < 0 ? 1 : -1);
+    }
+  };
+  const handleCardClick = () => {
+    if (didSwipe.current) {
+      didSwipe.current = false;
+      return;
+    }
+    setIsZoomed(true);
+  };
+
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-2">
@@ -90,8 +117,16 @@ export function ItemPage() {
         <section className="card flex flex-col gap-3 p-3 md:p-4">
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-soft md:aspect-[4/3]">
             {current ? (
-              <button type="button" className="size-full" onClick={() => setIsZoomed(true)} aria-label="Ampliar foto">
-                <img src={photoUrl(current.file)} alt={item.name} className="size-full object-cover" />
+              <button
+                type="button"
+                className="size-full touch-pan-y"
+                onPointerDown={handleCardPointerDown}
+                onPointerUp={handleCardPointerUp}
+                onPointerCancel={() => (swipeStartX.current = null)}
+                onClick={handleCardClick}
+                aria-label="Abrir galeria de fotos"
+              >
+                <img src={photoUrl(current.file)} alt={item.name} draggable={false} className="size-full object-cover" />
               </button>
             ) : (
               <div className="grid size-full place-items-center text-sm text-muted">Sem fotos</div>
@@ -162,51 +197,10 @@ export function ItemPage() {
       </div>
 
       <AnimatePresence>
-        {isZoomed && current && <PhotoViewer src={photoUrl(current.file)} alt={item.name} onClose={() => setIsZoomed(false)} />}
+        {isZoomed && current && (
+          <PhotoGallery photos={photos} startIndex={active} alt={item.name} onIndexChange={setActive} onClose={() => setIsZoomed(false)} />
+        )}
       </AnimatePresence>
     </div>
-  );
-}
-
-/** Foto em tela cheia: abre crescendo, fecha com toque, botão ou Esc; trava a rolagem da página. */
-function PhotoViewer({ src, alt, onClose }: { src: string | undefined; alt: string; onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Foto de ${alt}`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-      onClick={onClose}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: motionTokens.duration.fast } }}
-      transition={{ duration: motionTokens.duration.fast }}
-    >
-      <button ref={closeRef} type="button" onClick={onClose} aria-label="Fechar" className="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-white/15 text-white">
-        <X size={20} />
-      </button>
-      <motion.img
-        src={src}
-        alt={alt}
-        className="max-h-full max-w-full rounded-2xl object-contain"
-        initial={{ scale: motionTokens.scale.press, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: motionTokens.scale.press, opacity: 0 }}
-        transition={springs.snappy}
-      />
-    </motion.div>
   );
 }

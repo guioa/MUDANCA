@@ -26,10 +26,13 @@
 
 - Remodelação com animações (15/12/2026): biblioteca `motion` (`motion/react`), tokens em `web/src/motion/tokens.ts`, peças prontas em `web/src/motion/Motion.tsx` (AnimatedOutlet, Reveal, CountUp, ProgressBar, Notice). Troca de tela suave, pílula do menu e das abas deslizando, cartões e listas entrando em sequência, contagem e barra animadas, avisos e barra de seleção deslizando, caixas abrindo animadas, foto em tela cheia (Esc fecha), esqueleto de carregamento. `MotionConfig reducedMotion="user"` + CSS respeitam "Reduzir movimento". Skills em `.claude/skills/` (frontend-design-direction, motion-*, design-system).
 
+- Galeria com gestos (16/12/2026): `web/src/gallery/` — `PhotoGallery.tsx` (tela cheia, contador, miniaturas, setas no computador), `usePhotoGestures.ts` (deslizar troca, pinça e roda ampliam, toque/clique duplo alterna zoom 2,5×, arrastar a foto ampliada, arrastar para baixo fecha, toque no fundo fecha; teclado ← → + − 0 Esc) e `gestures.ts` (contas puras, 11 testes). Na tela do item, deslizar a foto do cartão também troca. Detalhe: trocar de foto muda o índice primeiro (flushSync) e anima a faixa até 0 — animar até ±largura e zerar depois falhava porque o motion grava o valor final por último.
+- Vila dos Agentes: usuário pediu (16/12/2026) para abrir a vila (http://localhost:3210, `D:\CLAUDE\PROJETINHO 3`) em toda sessão deste projeto.
+
 ## Próximos passos possíveis
 - Decisão (14/12/2026): usuário não vai usar a API do Mercado Livre; os atalhos Enjoei/ML bastam. O código da API continua, inativo sem `.env`.
 - Testar no celular real pela Wi‑Fi (pode precisar liberar a porta no Firewall do Windows).
-- Ideias restantes: ações em vários itens, backup automático, carregamento suave, galeria com gestos.
+- Ideias restantes: nenhuma da lista antiga (galeria com gestos feita em 16/12/2026). Falta testar no celular real — pinça só dá para testar com dedos de verdade.
 
 ## Notas
 - `launch.json` tem `mudanca-teste` (DATA_DIR no scratchpad) para testar sem mexer nos dados reais.
